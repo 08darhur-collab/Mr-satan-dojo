@@ -1,0 +1,4961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tenkaichi Budokai: The Legend of Satan</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Impact', 'Arial Black', sans-serif;
+      background-color: #050505;
+      background-image: url('https://art.pixilart.com/eac760a2ffe075f.png');
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: #000;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 15px;
+      overflow-x: hidden;
+    }
+	
+	/* Chapter Navigation */
+#chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.chapter-btn {
+  padding: 8px 12px;
+  font-family: 'Arial Black', sans-serif;
+  cursor: pointer;
+  border: 3px solid #000;
+  background-color: #eee;
+  color: #333;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.chapter-btn.active {
+  background-color: #cc0000;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+/* Hide all chapters by default, show only active */
+.lore-chapter {
+  display: none;
+}
+
+.lore-chapter.active {
+  display: block;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+    #app-container {
+      background-color: rgba(255, 255, 255, 0.97);
+      border: 8px solid #000080;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+      width: 100%;
+      max-width: 680px;
+      text-align: center;
+      padding: 35px 30px;
+      position: relative;
+    }
+
+    .screen { display: none; }
+    .screen.active {
+      display: block;
+      animation: fadeUp 0.3s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      color: #ffff00;
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      text-shadow: 4px 4px 0 #000;
+      -webkit-text-stroke: 2px #000;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .menu-btn {
+      display: block;
+      width: 100%;
+      max-width: 340px;
+      margin: 10px auto;
+      padding: 14px 20px;
+      font-size: 1.25rem;
+      font-family: 'Arial Black', sans-serif;
+      cursor: pointer;
+      border: 5px solid #000;
+      background-color: #ffff00;
+      color: #cc0000;
+      text-transform: uppercase;
+      border-radius: 10px;
+      box-shadow: 5px 5px 0 #000;
+      transition: all 0.08s;
+    }
+    .menu-btn:hover {
+      background-color: #fffacd;
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 #000;
+    }
+    .menu-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 #000;
+    }
+
+    /* START SCREEN */
+    #start-screen img {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      border: 6px solid #000;
+      margin: 0 auto 24px;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* SETTINGS */
+    .setting-box {
+      background: #f0f0f0;
+      border: 4px solid #000;
+      padding: 18px;
+      margin: 14px 0;
+      border-radius: 10px;
+      text-align: left;
+    }
+    .setting-box label {
+      font-family: 'Arial Black', sans-serif;
+      font-size: 1rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+    select {
+      width: 100%;
+      padding: 10px;
+      font-family: 'Impact', sans-serif;
+      font-size: 1.1rem;
+      border: 3px solid #000;
+      background: #fff;
+      border-radius: 6px;
+      margin-top: 4px;
+    }
+
+    /* LORE */
+    #lore-content {
+      font-family: 'Georgia', serif;
+      font-size: 1rem;
+      line-height: 1.8;
+      max-height: 45vh;
+      overflow-y: auto;
+      background: #fff;
+      padding: 18px;
+      border: 4px solid #000;
+      text-align: left;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+      border-radius: 8px;
+    }
+    .lore-chapter h3 {
+      color: #cc0000;
+      font-family: 'Arial Black', sans-serif;
+      font-size: 1.05rem;
+      margin: 18px 0 8px;
+      text-transform: uppercase;
+    }
+    .lore-chapter p { margin-bottom: 10px; }
+
+    /* GAME SCREEN */
+    #hype-container {
+      width: 100%;
+      height: 34px;
+      background-color: #222;
+      border: 4px solid #000;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    #hype-bar {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, #ff0000, #ffff00);
+      transition: width 0.35s ease-in-out;
+    }
+    #hype-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.1rem;
+      text-shadow: 2px 2px 0 #000;
+      pointer-events: none;
+    }
+
+    #opponent-area {
+      background: linear-gradient(160deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+      border: 5px solid #cc0000;
+      border-radius: 14px;
+      padding: 20px 20px 16px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #opponent-area::before,
+    #opponent-area::after {
+      content: 'Z';
+      position: absolute;
+      font-size: 5rem;
+      font-weight: 900;
+      color: rgba(255,255,0,0.04);
+      pointer-events: none;
+    }
+    #opponent-area::before { bottom: -10px; left: 10px; }
+    #opponent-area::after  { top: -10px; right: 10px; }
+
+    #opponent-image {
+      width: 190px;
+      height: 190px;
+      border: 5px solid #ffff00;
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: 0 0 20px rgba(255,255,0,0.25), 6px 6px 0 #000;
+      transition: box-shadow 0.3s ease;
+    }
+
+    #opponent-quote {
+      margin-top: 14px;
+      font-size: 1.15rem;
+      color: #ffdd00;
+      font-style: italic;
+      font-weight: bold;
+      min-height: 3em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-shadow: 1px 1px 0 #000;
+      transition: all 0.3s ease;
+      padding: 0 8px;
+      max-width: 440px;
+    }
+
+    #panic-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background-color: #ff00ff;
+      color: #fff;
+      border: 3px solid #000;
+      padding: 6px 12px;
+      font-family: 'Impact', sans-serif;
+      font-size: 1rem;
+      cursor: pointer;
+      border-radius: 6px;
+      display: none;
+      z-index: 10;
+      box-shadow: 3px 3px 0 #000;
+    }
+
+    #result-banner {
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      padding: 14px;
+      border: 5px solid #000;
+      color: #fff;
+      text-shadow: 3px 3px 0 #000;
+      background: #333;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .player-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .choice-btn {
+      padding: 14px 8px;
+      font-size: 1.1rem;
+      font-family: 'Arial Black', sans-serif;
+      cursor: pointer;
+      border: 5px solid #000;
+      background-color: #ffff00;
+      color: #cc0000;
+      text-transform: uppercase;
+      border-radius: 10px;
+      box-shadow: 4px 4px 0 #000;
+      transition: all 0.08s;
+      width: 100%;
+    }
+    .choice-btn:hover {
+      background-color: #fffacd;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #000;
+    }
+    .choice-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 #000;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #ffff00;
+      border: 4px solid #000;
+      padding: 12px 20px;
+      font-weight: bold;
+      font-size: clamp(1.1rem, 3.5vw, 1.4rem);
+      border-radius: 10px;
+    }
+
+    .shake {
+      animation: shakeAnim 0.3s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-2px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+      40%, 60% { transform: translate3d(8px, 0, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="screen active">
+      <h1>Satan's Dojo</h1>
+      <img src="goat.jpg" alt="The Champ">
+      <button id="btn-play" class="menu-btn">ENTER THE RING</button>
+      <button id="btn-lore" class="menu-btn">THE SACRED TEXTS</button>
+      <button id="btn-settings" class="menu-btn">FIGHTER SETTINGS</button>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="settings-screen" class="screen">
+      <h1>Tournament Rules</h1>
+      <div class="setting-box">
+        <label>OPPONENT DIFFICULTY:</label>
+        <select id="difficulty">
+          <option value="normal">Normal </option>
+          <option value="impossible">Mr Satan!</option>
+        </select>
+      </div>
+      <div class="setting-box">
+        <label>SECRET STANCE:</label>
+        <select id="stance">
+          <option value="default">Default Stance</option>
+          <option value="joestar">Secret Joestar Technique (NINGERUNDAYOOOO)</option>
+          <option value="political">Authoritarian Populist</option>
+        </select>
+      </div>
+      <button id="btn-back-settings" class="menu-btn">SAVE &amp; RETURN</button>
+    </div>
+
+   <div id="lore-screen" class="screen">
+  <h1>The Autobiography</h1>
+  
+  <div id="chapter-nav">
+    <button class="chapter-btn active" onclick="openChapter(1)">Ch. 1</button>
+    <button class="chapter-btn" onclick="openChapter(2)">Ch. 2</button>
+    <button class="chapter-btn" onclick="openChapter(3)">Ch. 3</button>
+    <button class="chapter-btn" onclick="openChapter(4)">Ch. 4</button>
+    <button class="chapter-btn" onclick="openChapter(5)">Ch. 5</button>
+    <button class="chapter-btn" onclick="openChapter(6)">Ch. 6</button>
+	<button class="chapter-btn" onclick="openChapter(7)">Ch. 7</button>
+	<button class="chapter-btn" onclick="openChapter(8)">Ch. 8</button>
+	<button class="chapter-btn" onclick="openChapter(9)">Ch. 9</button>
+	<button class="chapter-btn" onclick="openChapter(10)">Ch. 10</button>
+	<button class="chapter-btn" onclick="openChapter(11)">Ch. 11</button>
+	<button class="chapter-btn" onclick="openChapter(12)">Ch. 12</button>
+	<button class="chapter-btn" onclick="openChapter(13)">Ch. 13</button>
+	<button class="chapter-btn" onclick="openChapter(14)">Ch. 14</button>
+	<button class="chapter-btn" onclick="openChapter(15)">Ch. 15</button>
+	<button class="chapter-btn" onclick="openChapter(16)">Ch. 16</button>
+	<button class="chapter-btn" onclick="openChapter(17)">Ch. 17</button>
+	<button class="chapter-btn" onclick="openChapter(18)">Ch. 18</button>
+  </div>
+  
+  <div id="lore-content">
+
+        <div class="lore-chapter">
+    <h3>Chapter 1: The Golden Punks</h3>
+    <p>The world was trembling. The creature known as Cell had defeated the military, shattered islands, and somehow achieved a jawline sharper than a kitchen knife. The so-called "Z Fighters" hid behind mountains while I, Mr. Satan, entered the ring beneath the sacred glow of television ratings. The cameras mysteriously malfunctioned the exact moment I unleashed my Megaton Punch. Convenient. Very convenient. Historians call this “bad signal.” I call it government interference.</p>
+
+    <p>Cell flew backward several centimeters. Experts later claimed “wind” caused it. Lies spread easily when the truth terrifies people. The blonde punks with glowing hair took the credit afterward, screaming for thirty minutes and destroying half the landscape in the process. Meanwhile I preserved civilian morale, signed autographs, and prevented a global economic collapse by continuing my public appearances. Civilization hangs by a thread, and that thread is usually attached to my cape.</p>
+
+    <p>To this day, if you listen closely during thunderstorms, you can still hear the echoes of the crowd chanting my name. Or maybe that’s just old arena speakers exploding again. Humanity builds things with the structural integrity of breadsticks.</p>
+  </div>
+  
+  <div class="lore-chapter">
+    <h3>Chapter 2: The Pink Terror and the Stray Dog</h3>
+    <p>Majin Buu arrived like a nightmare sculpted from bubblegum and unresolved childhood trauma. Buildings vanished. Mountains folded inward like paper. Every instinct in my body screamed at me to run. My legs agreed wholeheartedly. Yet fate chained me to destiny with the cruel efficiency of unpaid taxes.</p>
+
+    <p>I approached the creature carrying only chocolate, fear, and several backup pairs of pants. The air smelled of smoke and sugar. My heartbeat drummed against my ribs hard enough to qualify as percussion. Then came Bee, a wounded stray dog with dusty fur and tired eyes. Buu stared at the animal silently. One wrong move and Earth was finished.</p>
+
+    <p>So I did what no warrior could do. I sat down with the apocalypse and taught it kindness. We ate together. We laughed together. I introduced him to magazines, snacks, and basic concepts like “please do not vaporize civilians for entertainment.” Through my guidance, the destroyer of worlds became a friend.</p>
+
+    <p>Frankly, that alone should have earned me free meals for life. Instead restaurants still charge extra for sauce cups. Humanity disgusts me sometimes.</p>
+  </div>
+
+  <div class="lore-chapter">
+    <h3>Chapter 3: The Universal Spirit</h3>
+    <p>Kid Buu was different. No speeches. No reasoning. Just pure chaos wrapped in pink flesh and homicidal enthusiasm. The planet itself trembled beneath him. Oceans boiled. Cities disappeared in flashes of white light. Even the warriors of Earth looked broken.</p>
+
+    <p>Then the final plan emerged: a Spirit Bomb fueled by the energy of humanity. There was only one problem. Nobody trusted the screaming alien with golden hair hovering in the sky. Honestly, fair enough. If a man appeared above my house glowing like a nuclear banana asking for my life force, I’d close the curtains too.</p>
+
+    <p>So I seized the microphone. My voice cracked across the planet like thunder.</p>
+
+    <p><em>“PEOPLE OF EARTH! THIS IS YOUR WORLD CHAMPION SPEAKING!”</em></p>
+
+    <p>And they listened.</p>
+
+    <p>Hands rose across cities, villages, deserts, and frozen wastelands. Humanity answered my call. The blue sphere expanded until it dwarfed the heavens themselves. Without me, there would have been no Spirit Bomb. No victory. No tomorrow. Just a pink goblin laughing over a dead universe.</p>
+
+    <p>Instead, Earth survived. Again. Because when terror grips humanity by the throat, they instinctively look toward their champion. Also because I own excellent microphones.</p>
+  </div>
+
+ 
+
+ <div class="lore-chapter">
+  <h3>Chapter 4: The Trans-Dimensional Tourist</h3>
+
+  <p>Years later, during a charity event involving monster trucks, expired hot dogs, and fireworks purchased from a man legally banned from three prefectures, reality itself cracked open behind me. Purple lightning tore across the sky. Out stepped a tall old man wearing enough belts and scarves to lose a fight against airport security.</p>
+
+  <p>Metal clackers spun between his fingers.</p>
+
+  <p>Beside him stood a towering Egyptian man with crossed arms and an aura so powerful even nearby pigeons stopped committing crimes.</p>
+
+  <p>“Joseph Joestar,” the old man declared dramatically.</p>
+
+  <p>“Mohammed Avdol.” <em>(Yes, I am.)</em> said the other, his voice rumbling like ancient prophecy itself.</p>
+
+  <p>I immediately assumed they were either interdimensional martial artists or very committed theater kids.</p>
+
+  <p>The desert wind scraped against my face as Joseph narrowed his eyes toward the horizon.</p>
+
+  <p><em>“Next you'll say: ‘I am the World Champion!’”</em></p>
+
+  <p>“I AM THE WORLD CHAMPION!” I shouted instinctively.</p>
+
+  <p>Silence consumed the earth.</p>
+
+  <p>My soul briefly left my body.</p>
+
+  <p>Avdol nodded solemnly. “Truly… terrifying.”</p>
+
+  <p>Joseph collapsed laughing against a nearby cactus while pointing at me like he had just discovered fire for the second time. Somewhere in the distance, an invisible saxophone began playing. I hated every second of it.</p>
+
+  <p>Then suddenly Joseph's expression changed.</p>
+
+  <p>Dead serious.</p>
+
+  <p>His scarf fluttered in the wind.</p>
+
+  <p><em>“Everyone… get in the car.”</em></p>
+
+  <p>I looked around.</p>
+
+  <p>There was no car.</p>
+
+  <p>Only a fence.</p>
+
+  <p>A completely ordinary waist-high fence standing in the middle of the desert like it had lost its way home.</p>
+
+  <p>Avdol gasped.</p>
+
+  <p>“Dear God…”</p>
+
+  <p>Joseph pointed with trembling hands.</p>
+
+  <p>“THE CAR… IT TURNED INTO A FENCE!”</p>
+
+  <p>The sky darkened. Somewhere, dramatic Japanese text probably appeared. I could practically hear a narrator screaming about destiny.</p>
+
+  <p>Avdol stepped backward cautiously.</p>
+
+  <p><em>“This must be the work of an enemy Stand…”</em></p>
+
+  <p>I had no idea what a Stand was. Frankly, I didn’t want to know. Every sentence these people said sounded like rejected dialogue from a fever dream.</p>
+
+  <p>Joseph suddenly struck a bizarre pose that looked medically unsafe.</p>
+
+  <p><em>“HERMIT PURPLE!”</em></p>
+
+  <p>Purple vines exploded outward dramatically.</p>
+
+  <p>…three seconds later.</p>
+
+  <p>Apparently even supernatural powers experience connection lag.</p>
+
+  <p>By then Joseph had already attempted to climb the fence and somehow gotten both legs tangled upside down. His clackers flew into the sand. Avdol shouted <em>“YES I AM!”</em> despite nobody asking anything.</p>
+
+  <p>The fence trembled ominously.</p>
+
+  <p>It began moving.</p>
+
+  <p>I swear upon my championship titles the fence started chasing us.</p>
+
+  <p>Joseph screamed.</p>
+
+  <p>“MR. SATAN! SAVE ME FROM THIS BIZARRE ADVENTURE!”</p>
+
+  <p>Finally. A task worthy of the World Champion.</p>
+
+  <p>I launched myself forward with the power of a frightened tax-paying citizen. Dust exploded beneath my boots as I grabbed Joseph by the scarf and ripped him free seconds before the possessed fence snapped shut like the jaws of a predator.</p>
+
+  <p>Avdol unleashed blazing fire from Magician’s Red, accidentally vaporizing a nearby rock formation and several innocent cacti. Joseph pointed dramatically toward the heavens while still hanging halfway out of my arms.</p>
+
+  <p><em>“INCREDIBLE! SUCH COURAGE! SUCH HEROISM!”</em></p>
+
+  <p>He grabbed my shoulders with tears in his eyes.</p>
+
+  <p><em>“Mr. Satan… you must become a JoJo.”</em></p>
+
+  <p>“A what?”</p>
+
+  <p><em>“One who endures a truly bizarre adventure.”</em></p>
+
+  <p>Avdol nodded with absolute sincerity.</p>
+
+  <p>“Yes. You have the spirit.”</p>
+
+  <p>At that exact moment the fence exploded behind us for no reason whatsoever.</p>
+
+  <p>Joseph immediately began running away while screaming:</p>
+
+  <p><em>“THE SECRET JOESTAR TECHNIQUE!”</em></p>
+
+  <p>Avdol followed with dignity.</p>
+
+  <p>I followed because the exploding fence was still alive.</p>
+
+  <p>As we sprinted across the desert beneath the blood-red sunset, I realized something horrifying.</p>
+
+  <p>I had fought galactic tyrants, pink demons, gods of destruction, and Cell himself.</p>
+
+  <p>But nothing in this universe was more dangerous than hanging out with Joestar bloodline members for longer than ten minutes.</p>
+</div>
+
+<div class="lore-chapter">
+  <h3>Chapter 5: The Compass of Destiny</h3>
+
+  <p>It began, as most catastrophes do, with Joseph Joestar discovering the internet.</p>
+
+  <p>We had gathered inside Capsule Corporation after Bulma made the single greatest mistake of modern science: giving Joseph unrestricted Wi-Fi access. The old man sat hunched over a laptop, cackling like a goblin who had just learned taxes were optional.</p>
+
+  <p>“OH MY GOD!” "OH SHIEEET!" Joseph shouted. “THERE’S A TEST THAT TELLS YOU WHAT KIND OF WEIRDO YOU ARE POLITICALLY!”</p>
+
+  <p>Jotaro Kujo sat nearby, drinking coffee in complete silence. His hat fused into his hair like a biological anomaly scientists were too afraid to study.</p>
+
+  <p>“Yare yare daze…” he muttered.</p>
+
+  <p>I stood proudly with my arms crossed.</p>
+
+  <p>“Tests are meaningless. The people already know who I am. A champion. A hero. A man of the masses.”</p>
+
+  <p>Joseph pointed at me dramatically.</p>
+
+  <p><em>“Next you'll say: ‘I could easily score 100% on any test!’”</em></p>
+
+  <p>“I could easily score 100% on any tes-”</p>
+
+  <p>I froze.</p>
+
+  <p>Damn him.</p>
+
+  <p>Bulma sighed from across the room. “Please just take the stupid Political Compass test before Vegeta blows up another gravity chamber because Twitter made him angry again.”</p>
+
+  <p>From another room we heard:</p>
+
+  <p><em>“THEY CALLED ME A SHORT FASCIST!”</em></p>
+
+  <p>An explosion shook the building.</p>
+
+  <p>Classic Vegeta.</p>
+
+  <p>Jotaro reluctantly pulled his chair closer.</p>
+
+  <p>Joseph cracked his knuckles.</p>
+
+  <p>“Gentlemen. Today we discover our destinies.”</p>
+
+  <p>He clicked the first question.</p>
+
+  <p><em>“If economic globalization is inevitable, it should primarily serve humanity rather than the interests of trans-national corporations.”</em></p>
+
+  <p>Jotaro answered instantly.</p>
+
+  <p>“Agree.”</p>
+
+  <p>Joseph slammed <em>STRONGLY AGREE</em> hard enough to nearly shatter the mouse.</p>
+
+  <p>“HASTA LA VISTA, BABY!”</p>
+
+  <p>I selected <em>STRONGLY DISAGREE</em>.</p>
+
+  <p>“Corporations sponsor martial arts tournaments. Without capitalism there would be no branded lunchboxes with my face on them.”</p>
+
+  <p>Bulma stared at me.</p>
+
+  <p>“You literally own a private jet shaped like your own head.”</p>
+
+  <p>“Exactly. Freedom.”</p>
+
+  <p>The next question appeared.</p>
+
+  <p><em>“No one chooses their country of birth, so it’s foolish to be proud of it.”</em></p>
+
+  <p>I slammed the table.</p>
+
+  <p>“WRONG. EARTH IS THE GREATEST PLANET IN THE UNIVERSE!”</p>
+
+  <p>Jotaro raised an eyebrow.</p>
+
+  <p>“You’ve only been to Earth.”</p>
+
+  <p>“AND IT’S STILL WINNING.”</p>
+
+  <p>Joseph was somehow crying with laughter already.</p>
+
+  <p>Question after question descended upon us like divine judgment.</p>
+
+  <p><em>“The rich are too highly taxed.”</em></p>
+
+  <p>I whispered:</p>
+
+  <p>“Finally. A question for intellectuals.”</p>
+
+  <p>Bulma immediately threw a spoon at my forehead.</p>
+
+  <p>Jotaro answered every question with the emotional energy of a man ordering plain toast. His face never changed. Whether discussing state power, religion, or economic inequality, he clicked answers with terrifying calm.</p>
+
+  <p>Joseph meanwhile treated the test like a carnival ride.</p>
+
+  <p>“BORDERS ARE FAKE!”</p>
+
+  <p>Click.</p>
+
+  <p>“FENCES!”</p>
+
+  <p>Click.</p>
+
+  <p>“FREE HEALTHCARE FOR STANDS!”</p>
+
+  <p>Click.</p>
+
+  <p>“LET STAR PLATINUM UNIONIZE!”</p>
+
+  <p>Click.</p>
+
+  <p>Jotaro slowly turned toward him.</p>
+
+  <p>“Star Platinum doesn’t have workers’ rights because he’s literally me.”</p>
+
+  <p>Joseph pointed triumphantly.</p>
+
+  <p>“Exactly! Internalized capitalism!”</p>
+
+  <p>Jotaro looked physically exhausted by existence.</p>
+
+  <p>Meanwhile I answered every authority question with increasingly disturbing enthusiasm.</p>
+
+  <p><em>“Our civil liberties are being excessively curbed in the name of counter-terrorism.”</em></p>
+
+  <p><em>Strongly disagree.</em></p>
+
+  <p><em>“The death penalty should be an option for the most serious crimes.”</em></p>
+
+  <p><em>Strongly agree.</em></p>
+
+  <p><em>“Schools should not make classroom attendance compulsory.”</em></p>
+
+  <p>I nearly laughed myself unconscious.</p>
+
+  <p>“Children yearn for discipline.”</p>
+
+  <p>Bulma whispered to Jotaro:</p>
+
+  <p>“He sounds like Vegeta after reading one self-help book.”</p>
+
+  <p>At one point Goku wandered into the room carrying six instant noodle cups.</p>
+
+  <p>“Whatcha guys doing?”</p>
+
+  <p>Joseph explained the test.</p>
+
+  <p>Goku blinked.</p>
+
+  <p>“What’s politics?”</p>
+
+  <p>Entirely fair question.</p>
+
+  <p>Joseph handed him the laptop anyway.</p>
+
+  <p>Five minutes later the test crashed because Goku answered “fight him” to every moral dilemma.</p>
+
+  <p>Eventually the results appeared.</p>
+
+  <p>Joseph’s screen practically exploded in rainbow colors.</p>
+
+  <p><strong>Economic Left / Social Libertarian</strong></p>
+
+  <p>The dot had escaped the graph entirely and was floating somewhere in deep space.</p>
+
+  <p>Joseph leapt onto the couch.</p>
+
+  <p>“YES! FULLY AUTOMATED LUXURY GAY SPACE COMMUNISM!”</p>
+
+  <p>“You’re seventy years old,” Jotaro said.</p>
+
+  <p>“AND STILL FABULOUS.”</p>
+
+  <p>Avdol entered the room carrying coffee.</p>
+
+  <p>Joseph pointed at the graph proudly.</p>
+
+  <p>“AVDOL! THE TEST SAYS I’M BASED!”</p>
+
+  <p>Avdol examined the screen seriously.</p>
+
+  <p>“…Yes, I am.”</p>
+
+  <p>Nobody knew what that meant.</p>
+
+  <p>Jotaro’s result appeared next.</p>
+
+  <p>Mildly left-wing. Socially libertarian. Surprisingly reasonable.</p>
+
+  <p>Bulma blinked.</p>
+
+  <p>“Jotaro, you’re basically just a tired university student.”</p>
+
+  <p>“Good grief (English translation for "yare yare daze…”).”</p>
+
+  <p>Joseph slapped the table.</p>
+
+  <p>“I KNEW IT! UNDERNEATH THE EDGY COAT YOU’RE JUST A QUIET LEFTIST!”</p>
+
+  <p>“Shut up.”</p>
+
+  <p>Then came my results.</p>
+
+  <p>The screen turned red.</p>
+
+  <p>An alarm began sounding.</p>
+
+  <p>Capsule Corporation’s AI displayed:</p>
+
+  <p><em>“ARE YOU SURE?”</em></p>
+
+  <p>My dot sat in the absolute top-right corner like a final boss.</p>
+
+  <p><strong>Ultra Authoritarian Right</strong></p>
+
+  <p>There was a long silence.</p>
+
+  <p>Even the air conditioning stopped.</p>
+
+  <p>Joseph slowly removed his glasses.</p>
+
+  <p>“Mr. Satan…”</p>
+
+  <p>“Yes?”</p>
+
+  <p>“…what the hell.”</p>
+
+  <p>I defended myself immediately.</p>
+
+  <p>“Listen. A society needs structure! Discipline! Giant statues of heroic figures!”</p>
+
+  <p>Bulma rubbed her temples.</p>
+
+  <p>“You suggested replacing the constitution with martial arts tournament rules.”</p>
+
+  <p>“THE PEOPLE UNDERSTAND TOURNAMENTS.”</p>
+
+  <p>Jotaro glanced at my answers.</p>
+
+  <p>“You answered ‘strongly agree’ to mandatory capes.”</p>
+
+  <p>“National unity matters.”</p>
+
+  <p>Joseph was wheezing so hard he nearly activated Hermit Purple accidentally.</p>
+
+  <p>“YOU BUILT AN IDEOLOGY AROUND BEING GLAZED!”</p>
+
+  <p>“A CHAMPION DESERVES PRAISE!”</p>
+
+  <p>“YOU CALLED DEMOCRACY ‘LOW TIER GAMEPLAY!’”</p>
+
+  <p>“BECAUSE IT IS!”</p>
+
+  <p>At that exact moment Vegeta stormed into the room.</p>
+
+  <p>“KAKAROT! I DEMAND TO KNOW WHICH POLITICAL IDEOLOGY VALUES PRIDE!”</p>
+
+  <p>Joseph handed him the laptop.</p>
+
+  <p>Thirty minutes later Vegeta’s result somehow formed a new ideology entirely.</p>
+
+  <p><strong>Ultra Nationalist Saiyan Meritocracy</strong></p>
+
+  <p>The graph caught fire.</p>
+
+  <p>Bulma unplugged the computer before civilization collapsed.</p>
+
+  <p>As night fell, the four of us sat together beneath Capsule Corporation’s neon lights.</p>
+
+  <p>Joseph rambled about post-scarcity economies.</p>
+
+  <p>Jotaro silently drank coffee.</p>
+
+  <p>Vegeta argued with a toaster.</p>
+
+  <p>And I, Mr. Satan, gazed proudly upon my results.</p>
+
+  <p>Perhaps political labels meant little in the grand scheme of existence.</p>
+
+  <p>Perhaps humanity was too complicated for graphs and colored squares.</p>
+
+  <p>Or perhaps Joseph Joestar simply should never have been allowed near internet quizzes.</p>
+
+  <p>Either way, another bizarre adventure had come to an end.</p>
+</div>
+<div class="lore-chapter">
+  <h3>Chapter 6: The Ideological Catastrophe</h3>
+
+  <p>There are moments in history where humanity takes a wrong turn.</p>
+
+  <p>The fall of empires.</p>
+
+  <p>The invention of nuclear weapons.</p>
+
+  <p>The release of Dragon Ball powerscaling forums.</p>
+
+  <p>But none of those disasters compared to the day Joseph Joestar discovered political ideology tier lists.</p>
+
+  <p>It started quietly.</p>
+
+  <p>Too quietly.</p>
+
+  <p>I should have known something was wrong the moment I walked into Capsule Corporation and saw Joseph sitting completely motionless in the dark, illuminated only by the pale glow of his monitor. Empty energy drink cans surrounded him like ritual offerings to some cursed digital deity.</p>
+
+  <p>Behind him, giant red text scrolled endlessly:</p>
+
+  <p><em>“WHICH IDEOLOGY ARE YOU?”</em></p>
+
+  <p>Bulma whispered to me from the hallway:</p>
+
+  <p>“He’s been online for seventeen hours.”</p>
+
+  <p>“Dear God.”</p>
+
+  <p>“He argued with fourteen people about anarcho-monarchism.”</p>
+
+  <p>“That sounds fake.”</p>
+
+  <p>“Apparently it has a subreddit.”</p>
+
+  <p>Joseph slowly turned toward me.</p>
+
+  <p>His pupils contained Reddit.</p>
+
+  <p>“Mr. Satan…” he rasped.</p>
+
+  <p>“Joseph?”</p>
+
+  <p>“Did you know there are people online who think Frieza was economically justified?”</p>
+
+  <p>I felt my soul recoil inside my body.</p>
+
+  <p>Somewhere outside, thunder rumbled ominously despite clear skies.</p>
+
+  <p>“The internet was a mistake.”</p>
+
+  <p>Joseph leaned forward slowly.</p>
+
+  <p>“No…”</p>
+
+  <p>“The internet was a Stand attack.”</p>
+
+  
+
+  <p>Within days, the old man had fully transformed.</p>
+
+  <p>He stopped showering.</p>
+
+  <p>Stopped sleeping.</p>
+
+  <p>Started saying horrifying things like:</p>
+
+  <p><em>“The means of Hamon production belong to the workers.”</em></p>
+
+  <p>At 3 AM he burst into my room wearing a ushanka and holding a Soviet-style Speedwagon poster.</p>
+
+  <p>“MR. SATAN! SHOULD STANDS HAVE UNIVERSAL HEALTHCARE?!”</p>
+
+  <p>I threw a shoe at him.</p>
+
+  <p>“GO TO BED!”</p>
+
+  <p>“SLEEP IS A TOOL OF THE BOURGEOISIE!”</p>
+
+  <p>He then escaped using the Secret Joestar Technique.</p>
+
+  <p>Which was just sprinting away very fast while screaming.</p>
+
+  <p>The man was seventy years old and somehow moved like a frightened gazelle possessed by communism.</p>
+
+  <p>Meanwhile Jotaro made the catastrophic mistake of joining Discord.</p>
+
+  <p>The server was called:</p>
+
+  <p><strong>DebateCord Unlimited V7 FINAL FINAL REAL NO RAID</strong></p>
+
+  <p>The icon was Karl Marx edited with glowing purple eyes and a Supreme hoodie.</p>
+
+  <p>Within six minutes Jotaro had entered a debate channel titled:</p>
+
+  <p><em>“Was Dio Brando Technically Sigma?”</em></p>
+
+  <p>A user named <strong>KakyoinFootLicker99</strong> typed:</p>
+
+  <p><em>“Dio redistributed wealth by stealing from the rich.”</em></p>
+
+  <p>Another user responded with eleven paragraphs involving vampire dialectics and the labor value of blood.</p>
+
+  <p>Jotaro stared at the screen silently.</p>
+
+  <p>Then typed:</p>
+
+  <p><em>“shut up”</em></p>
+
+  <p>Instant ban.</p>
+
+  <p>No warning.</p>
+
+  <p>No appeal.</p>
+
+  <p>Just immediate public execution.</p>
+
+  <p>Star Platinum couldn’t even stop time fast enough to save the account.</p>
+
+  <p>Jotaro leaned back in silence.</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>Even Dio somehow appeared in the server logs afterward just to type:</p>
+
+  <p><em>“L.”</em></p>
+
+  <p>No one understood how dead people kept accessing the internet.</p>
+
+  <p>Frankly, humanity had bigger problems by that point.</p>
+
+  <p>Then came my revelation.</p>
+
+  <p>It struck me during a televised martial arts commercial and three consecutive cans of energy drink.</p>
+
+  <p><strong>Authoritarian Populist Martial Democracy.</strong></p>
+
+  <p>The perfect ideology.</p>
+
+  <p>The people would vote.</p>
+
+  <p>But only after winning sanctioned martial arts tournaments.</p>
+
+  <p>National debates settled through fistfights.</p>
+
+  <p>Government officials legally required to wear capes.</p>
+
+  <p>Taxes funding giant statues of heroic shirtless men flexing.</p>
+
+  <p>Every city required at least one screaming tournament announcer at all times.</p>
+
+  <p>Frankly, it was airtight political theory.</p>
+
+  <p>I unveiled it during a live television broadcast.</p>
+
+  <p>The audience erupted into applause despite clearly understanding absolutely nothing.</p>
+
+  <p>Which, now that I think about it, explains most politics.</p>
+
+  <p>Millions joined within a week.</p>
+
+  <p>There were podcasts.</p>
+
+  <p>Merchandise.</p>
+
+  <p>A twelve-hour YouTube analysis titled:</p>
+
+  <p><em>“Why Mr. Satan DESTROYS modern democracy with FACTS and KI BLASTS.”</em></p>
+
+  <p>Six million views.</p>
+
+  <p>A TikTok edit of me walking in slow motion while phonk music played reached seventeen million likes.</p>
+
+  <p>The comments simply read:</p>
+
+  <p><em>“bro is NOT beating the dictator allegations 😭🙏”</em></p>
+
+  <p>Humanity was cooked.</p>
+
+  <p>Joseph immediately declared ideological war against me.</p>
+
+  <p>He stood atop Capsule Corporation wearing a military coat and ushanka while dramatic JoJo music played from nowhere.</p>
+
+  <p>“I, JOSEPH JOESTAR, SUPREME LEADER OF FULLY AUTOMATED LUXURY HAMON COMMUNISM, SHALL LIBERATE THE PEOPLE!”</p>
+
+  <p>“FROM WHAT?!” I screamed upward.</p>
+
+  <p>“CAPITALISM!”</p>
+
+  <p>“YOU BOUGHT A GOLDEN TOILET YESTERDAY!”</p>
+
+  <p>Joseph froze.</p>
+
+  <p>The wind blew dramatically through his scarf.</p>
+
+  <p>“…REVOLUTION REQUIRES SACRIFICES.”</p>
+
+  <p>His manifesto was ninety-three pages long.</p>
+
+  <p>Half of it insulted landlords.</p>
+
+  <p>The other half described public transportation powered entirely through synchronized Hamon breathing.</p>
+
+  <p>Avdol attempted reading it once.</p>
+
+  <p>Smoke physically emerged from his ears.</p>
+
+  <p>“This document contains impossible levels of old man energy.”</p>
+
+  <p>Joseph uploaded propaganda posters of himself shirtless beside Speedwagon’s statue.</p>
+
+  <p>The caption:</p>
+
+  <p><em>“Workers of the world, ORA ORA ORA!”</em></p>
+
+  <p>Four million likes.</p>
+
+  <p>Dio somehow replied from beyond death:</p>
+
+  <p><em>“Jonathan better.”</em></p>
+
+  <p>The comment received more likes than the original post.</p>
+
+  <p>Joseph screamed for twenty uninterrupted minutes.</p>
+
+  <p>Things deteriorated further when Vegeta discovered TikTok ideology edits.</p>
+
+  <p>The algorithm consumed him instantly.</p>
+
+  <p>Every morning he uploaded phonk edits of himself training under 500x gravity with captions like:</p>
+
+  <p><em>“Weak welfare states create weak Saiyans.”</em></p>
+
+  <p>Another read:</p>
+
+  <p><em>“If Broly has no haters, I am dead.”</em></p>
+
+  <p>One simply showed Vegeta staring into the sunset while sad music played over text reading:</p>
+
+  <p><em>“They called me short once.”</em></p>
+
+  <p>Twenty million views.</p>
+
+  <p>Frieza entered every comment section solely to spread hatred across galaxies.</p>
+
+  <p>Piccolo deleted social media after thirty minutes.</p>
+
+  <p>“This species cannot be saved.”</p>
+
+  <p>Honestly, fair assessment.</p>
+
+  <p>Then came Reddit.</p>
+
+  <p>The abyss.</p>
+
+  <p>I still remember the day Joseph showed me the thread.</p>
+
+  <p><strong>“Could Senator Armstrong survive Ultra Instinct?”</strong></p>
+
+  <p>Forty-two thousand comments.</p>
+
+  <p>One user posted a full mathematical breakdown involving nanomachines and ki control.</p>
+
+  <p>Another simply replied:</p>
+
+  <p><em>“touch grass”</em></p>
+
+  <p>The argument continued for nineteen hours.</p>
+
+  <p>Someone eventually brought up Hitler.</p>
+
+  <p>As always.</p>
+
+  <p>One poor moderator pinned a message reading:</p>
+
+  <p><em>“Please stop reporting each other for being power scalers.”</em></p>
+
+  <p>No one listened.</p>
+
+  <p>Meanwhile Joseph had become a terminally online revolutionary.</p>
+
+  <p>I once found him at 5 AM arguing with a fifteen-year-old named <strong>StalinFan77</strong>.</p>
+
+  <p>“YOUR UNDERSTANDING OF DIALECTICAL HAMONISM IS CHILDISH!” Joseph screamed.</p>
+
+  <p>“cope,” the teenager replied.</p>
+
+  <p>Joseph challenged him to a duel.</p>
+
+  <p>The teenager posted the screenshot on Twitter.</p>
+
+  <p>Joseph was immediately canceled for threatening a minor with martial arts.</p>
+
+  <p>The hashtag <em>#JoestarIsOverParty</em> trended for twelve hours.</p>
+
+  <p>Avdol had to release a public apology video.</p>
+
+  <p>“Yes. I am.”</p>
+
+  <p>No further clarification was provided.</p>
+
+  <p>At one point Goku accidentally joined a political livestream.</p>
+
+  <p>“What’s socialism?” he asked.</p>
+
+  <p>Joseph spent forty minutes explaining.</p>
+
+  <p>Goku nodded thoughtfully.</p>
+
+  <p>“So like sharing senzu beans?”</p>
+
+  <p>The livestream chat exploded.</p>
+
+  <p>Thousands immediately declared Goku the greatest political philosopher alive.</p>
+
+  <p>Honestly, compared to everyone else, he had a strong argument.</p>
+
+  <p>Then Goku asked:</p>
+
+  <p>“Wait… what’s taxes?”</p>
+
+  <p>Chi-Chi disconnected the stream instantly.</p>
+
+  <p>Then came the Great Debate.</p>
+
+  <p>A livestream viewed by millions across Earth and somehow several alternate universes.</p>
+
+  <p>Joseph representing Fully Automated Luxury Hamon Communism.</p>
+
+  <p>Me representing Authoritarian Populist Martial Democracy.</p>
+
+  <p>Jotaro representing exhausted apathy.</p>
+
+  <p>Avdol moderating with the patience of a saint staring directly into hell itself.</p>
+
+  <p>“Gentlemen,” he sighed, “please avoid violence.”</p>
+
+  <p>Five seconds later Joseph called me:</p>
+
+  <p><em>“A fascist WWE mascot!”</em></p>
+
+  <p>I responded by suplexing the debate table in half.</p>
+
+  <p>The audience erupted into applause.</p>
+
+  <p>Jotaro stopped time solely to leave temporarily, buy coffee, then return before anyone noticed.</p>
+
+  <p>The livestream chat moved faster than Made in Heaven.</p>
+
+  <p>Memes were born and died instantly.</p>
+
+  <p>Someone edited me onto the cover of Metal Gear Rising.</p>
+
+  <p>Someone else edited Joseph onto Soviet propaganda posters screaming:</p>
+
+  <p><em>“SEIZE THE MEANS OF STAND PRODUCTION!”</em></p>
+
+  <p>Meanwhile Vegeta kept typing:</p>
+
+  <p><em>“Kakarot would never survive the free market.”</em></p>
+
+  <p>At the peak of the chaos, Goku accidentally won a public poll despite still not understanding politics.</p>
+
+  <p>“I just think people should eat good food and fight strong guys,” he explained.</p>
+
+  <p>The audience erupted into applause.</p>
+
+  <p>Even Jotaro nodded slightly.</p>
+
+  <p>And as the internet slowly collapsed beneath the unbearable weight of human discourse, I stood atop Capsule Corporation watching the sunrise beside my ideological enemies.</p>
+
+  <p>The world had survived another bizarre adventure.</p>
+
+  <p>Barely.</p>
+
+  <p>But somewhere in the darkness, illuminated by monitor glow and radicalized by memes, Joseph Joestar was already making another account.</p>
+</div>
+
+<div class="lore-chapter">
+  <h3>Chapter 7: The Saiyan Grindset</h3>
+
+  <p>There are many dangerous things in this universe.</p>
+
+  <p>Majin Buu.</p>
+
+  <p>Cell.</p>
+
+  <p>Discord moderators with superiority complexes.</p>
+
+  <p>But none of them compared to what happened when Vegeta discovered sigma male content.</p>
+
+  <p>It began with a single TikTok edit.</p>
+
+  <p>That was all it took.</p>
+
+  <p>A thirty-second video of a shirtless man staring into the rain while distorted phonk music played over captions reading:</p>
+
+  <p><em>“Weakness is a mindset.”</em></p>
+
+  <p><em>“They laughed at me.”</em></p>
+
+  <p><em>“Now I own seventeen air fryers.”</em></p>
+
+  <p>Vegeta watched it once.</p>
+
+  <p>Then again.</p>
+
+  <p>Then sixty-seven more times.</p>
+
+  <p>By sunrise, the Prince of all Saiyans had fallen completely into the abyss.</p>
+
+  <p>I first noticed something was wrong during breakfast at Capsule Corporation.</p>
+
+  <p>Bulma was drinking coffee peacefully when Vegeta suddenly entered the room wearing sunglasses indoors.</p>
+
+  <p>At 6 AM.</p>
+
+  <p>During cloudy weather.</p>
+
+  <p>He moved in slow motion despite there being no music.</p>
+
+  <p>“Good morning,” Bulma said cautiously.</p>
+
+  <p>Vegeta didn’t answer.</p>
+
+  <p>He walked to the refrigerator.</p>
+
+  <p>Opened it silently.</p>
+
+  <p>Took out a bottle of water.</p>
+
+  <p>Then muttered:</p>
+
+  <p><em>“Hydration separates predators from prey.”</em></p>
+
+  <p>Bulma stared at him.</p>
+
+  <p>“…What?”</p>
+
+  <p>“Weak men drink soda.”</p>
+
+  <p>“You literally drank motor oil by accident last week.”</p>
+
+  <p>Vegeta ignored her.</p>
+
+  <p>He was already too far gone.</p>
+
+  <p>Within days his social media transformed completely.</p>
+
+  <p>Every post became an aggressively edited motivational video.</p>
+
+  <p>Black-and-white filters.</p>
+
+  <p>Slow-motion training clips.</p>
+
+  <p>Random wolves for absolutely no reason.</p>
+
+  <p>Captions included:</p>
+
+  <p><em>“Saiyan Grindset #17.”</em></p>
+
+  <p><em>“Weakness is a choice.”</em></p>
+
+  <p><em>“Follow Tom Pearl.”</em></p>
+
+  <p><em>“The cup is already mine, Kakarot.”</em></p>
+
+  <p>No one knew what the cup was.</p>
+
+  <p>Not even Vegeta.</p>
+
+  <p>But the edits accumulated millions of views regardless.</p>
+
+  <p>Humanity truly will applaud anything with dramatic music and black bars.</p>
+
+  <p>Joseph immediately became obsessed.</p>
+
+  <p>“THIS IS COMEDY GOLD!”</p>
+
+  <p>The old man spent entire nights making phonk edits of Vegeta.</p>
+
+  <p>One featured Vegeta screaming during the Majin arc while giant text flashed:</p>
+
+  <p><em>“SHE LEFT YOU BECAUSE YOU LACK DISCIPLINE.”</em></p>
+
+  <p>Another used Ultra Ego clips over captions reading:</p>
+
+  <p><em>“Delete emotions. Embrace the grind.”</em></p>
+
+  <p>Vegeta reposted it unironically.</p>
+
+  <p>That was the worst part.</p>
+
+  <p>Things escalated when Vegeta started waking up at 4 AM.</p>
+
+  <p>The entire Capsule Corporation building would tremble as he sprinted into the gravity chamber screaming affirmations at the top of his lungs.</p>
+
+  <p><em>“I AM HIM!”</em></p>
+
+  <p><em>“PAIN IS JUST ANOTHER TRAINING PARTNER!”</em></p>
+
+  <p><em>“MINDSET OVER MATTER!”</em></p>
+
+  <p>Then came the deadlifts.</p>
+
+  <p>Under 700 times Earth’s gravity.</p>
+
+  <p>At one point the gravity chamber malfunctioned and briefly bent space-time itself.</p>
+
+  <p>Whis described it as:</p>
+
+  <p>“Concerning.”</p>
+
+  <p>Beerus described it as:</p>
+
+  <p>“Shut up before I erase him.”</p>
+
+  <p>One morning I witnessed Vegeta bench-pressing an entire truck while listening to phonk remixes of his own speeches.</p>
+
+  <p>“You alright there, Vegeta?” I asked.</p>
+
+  <p>He slowly removed one earbud.</p>
+
+  <p>“There are two wolves inside me, Satan.”</p>
+
+  <p>“…What?”</p>
+
+  <p>“One seeks strength.”</p>
+
+  <p>“And the other?”</p>
+
+  <p>“Also seeks strength.”</p>
+
+  <p>“…Deep.”</p>
+
+  <p>I had absolutely no idea what he meant.</p>
+
+  <p>Neither did he.</p>
+
+  <p>Then came the podcasts.</p>
+
+  <p>Dear God, the podcasts.</p>
+
+  <p>Vegeta started appearing on livestreams titled things like:</p>
+
+  <p><strong>“THE ALPHA SAIYAN EXPERIENCE.”</strong></p>
+
+  <p>He sat in dark rooms surrounded by neon lights explaining:</p>
+
+  <p><em>“Most mortals fail because they rely on comfort.”</em></p>
+
+  <p><em>“Kakarot trains for self-improvement.”</em></p>
+
+  <p><em>“I train because rage is funny.”</em></p>
+
+  <p>One host asked:</p>
+
+  <p>“Prince Vegeta, what’s your opinion on modern dating?”</p>
+
+  <p>Vegeta crossed his arms.</p>
+
+  <p>“If she cannot survive planetary destruction, she is not worth your time.”</p>
+
+  <p>Bulma watched the clip later and threw a shoe directly at his forehead.</p>
+
+  <p>“YOU LITERALLY CRIED WHEN I SLAPPED BEERUS!”</p>
+
+  <p>“THAT WAS DIFFERENT!”</p>
+
+  <p>“YOU WERE SOBBING!”</p>
+
+  <p>“IT WAS MASCULINE RAGE!”</p>
+
+  <p>Trunks suffered the most.</p>
+
+  <p>Vegeta stopped referring to him as his son.</p>
+
+  <p>Now he called him:</p>
+
+  <p><em>“My genetic investment.”</em></p>
+
+  <p>“Father,” Trunks asked one day cautiously, “can you sign this school form?”</p>
+
+  <p>Vegeta didn’t even look up from editing a motivational reel.</p>
+
+  <p>“School is temporary. The grind is eternal.”</p>
+
+  <p>“Dad, I’m nine.”</p>
+
+  <p>“Then start networking.”</p>
+
+  <p>At one point Vegeta tried teaching Trunks “sigma habits.”</p>
+
+  <p>This included:</p>
+
+  <p>- cold showers</p>
+  <p>- screaming at mirrors</p>
+  <p>- refusing to use GPS</p>
+  <p>- calling breakfast “fuel optimization”</p>
+
+  <p>Piccolo eventually snapped.</p>
+
+  <p>“We need an intervention.”</p>
+
+  <p>Even Jotaro agreed, which was horrifying because he usually spoke three times a month.</p>
+
+  <p>The intervention took place at Capsule Corporation.</p>
+
+  <p>Present were:</p>
+
+  <p>Piccolo.</p>
+
+  <p>Bulma.</p>
+
+  <p>Goku.</p>
+
+  <p>Jotaro.</p>
+
+  <p>Joseph.</p>
+
+  <p>Avdol.</p>
+
+  <p>Myself, naturally, as Earth’s greatest champion.</p>
+
+  <p>And Vegeta himself, sitting backwards in a chair for no reason.</p>
+
+  <p>Piccolo began carefully:</p>
+
+  <p>“Vegeta. We think this online sigma content is affecting your behavior.”</p>
+
+  <p>Vegeta scoffed.</p>
+
+  <p>“Typical beta mindset.”</p>
+
+  <p>Joseph immediately started recording.</p>
+
+  <p>“THIS IS GOING IN THE EDIT COMPILATION!”</p>
+
+  <p>Bulma pinched the bridge of her nose.</p>
+
+  <p>“Vegeta, yesterday you called the microwave weak because it used shortcuts.”</p>
+
+  <p>“A true warrior heats food through determination.”</p>
+
+  <p>“YOU BURNED THE KITCHEN DOWN!”</p>
+
+  <p>“Fire builds character.”</p>
+
+  <p>Jotaro sighed.</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>Goku raised his hand.</p>
+
+  <p>“What’s sigma?”</p>
+
+  <p>The room fell silent.</p>
+
+  <p>Even Vegeta struggled.</p>
+
+  <p>“…It means…”</p>
+
+  <p>“…strength?”</p>
+
+  <p>“But we already have strength.”</p>
+
+  <p>Vegeta froze.</p>
+
+  <p>The room gasped collectively.</p>
+
+  <p>Goku had accidentally landed a critical hit.</p>
+
+  <p>Then Joseph made things infinitely worse.</p>
+
+  <p>He projected a massive phonk edit onto the wall.</p>
+
+  <p>Distorted bass rattled the room.</p>
+
+  <p>Black-and-white footage of Vegeta screaming played dramatically while captions flashed:</p>
+
+  <p><em>“NO FRIENDS.”</em></p>
+
+  <p><em>“NO LOVE.”</em></p>
+
+  <p><em>“ONLY PRIDE.”</em></p>
+
+  <p>The final clip showed Vegeta crying during the Buu Saga.</p>
+
+  <p>Caption:</p>
+
+  <p><em>“REAL MEN APOLOGIZE ONCE BEFORE DYING.”</em></p>
+
+  <p>The room exploded with laughter.</p>
+
+  <p>Even Piccolo cracked slightly.</p>
+
+  <p>Vegeta’s face turned purple with rage.</p>
+
+  <p>“JOSEPH JOESTAR!”</p>
+
+  <p>“THE COMMENTS LOVED IT!” Joseph shouted while fleeing.</p>
+
+  <p>“IT GOT TWELVE MILLION VIEWS!”</p>
+
+  <p>“I WILL KILL YOU!”</p>
+
+  <p>Joseph activated the Secret Joestar Technique instantly .</p>
+
+  <p>Which was still just running away very fast (NIGERUNDAYOOOO).</p>
+
+  <p>In the end, Vegeta slowly recovered.</p>
+
+  <p>Mostly.</p>
+
+  <p>He stopped posting wolf edits.</p>
+
+  <p>Stopped calling protein shakes “liquid discipline.”</p>
+
+  <p>Stopped referring to taxes as “a low-class mindset.”</p>
+
+  <p>But some scars remained forever.</p>
+
+  <p>Even now, sometimes at sunrise, you can still hear faint echoes from Capsule Corporation’s gravity chamber:</p>
+
+  <p><em>“THE GRIND NEVER STOPS!”</em></p>
+
+  <p>And somewhere online, buried beneath layers of memes and phonk music, Joseph Joestar continues uploading motivational Vegeta edits for an audience of millions.</p>
+
+  <p>The most viewed one simply says:</p>
+
+  <p><em>“She rejected him.</em></p>
+
+  <p><em>Now he threatens universes.”</em></p>
+
+  <p>Humanity applauded.</p>
+
+  <p>As it always does.</p>
+</div>
+<div class="lore-chapter">
+  <h3>Chapter 8: Smooth Criminal</h3>
+
+  <p>There are powers in this universe beyond mortal comprehension.</p>
+
+  <p>Ultra Instinct.</p>
+
+  <p>Time Stop.</p>
+
+  <p>Ultra Ego.</p>
+
+  <p>And somehow, against all laws of God and storytelling, my Stand.</p>
+
+  <p>It began during one of Joseph Joestar’s “educational seminars.”</p>
+
+  <p>This particular seminar was titled:</p>
+
+  <p><strong>“STANDS EXPLAINED FOR IDIOTS.”</strong></p>
+
+  <p>I attended because the flyer promised free snacks.</p>
+
+  <p>That was my first mistake.</p>
+
+  <p>The second mistake was letting Joseph teach anything.</p>
+
+  <p>The room was packed.</p>
+
+  <p>Jotaro stood silently against the wall looking like he regretted every decision leading up to this moment.</p>
+
+  <p>Avdol had a projector.</p>
+
+  <p>Joseph had enthusiasm.</p>
+
+  <p>Those two things should never coexist.</p>
+
+  <p>“A Stand,” Joseph announced dramatically, “is the manifestation of one’s fighting spirit!”</p>
+
+  <p>He struck a pose violent enough to damage his spine.</p>
+
+  <p>Behind him, Star Platinum appeared briefly beside Jotaro.</p>
+
+  <p>The air trembled.</p>
+
+  <p>Everyone gasped.</p>
+
+  <p>Even I had to admit it looked cool as hell.</p>
+
+  <p>Then Joseph summoned Hermit Purple.</p>
+
+  <p>The vines immediately got tangled in the projector.</p>
+
+  <p>The lights exploded.</p>
+
+  <p>Someone screamed.</p>
+
+  <p>Classic Joestar demonstration.</p>
+
+  <p>“Now then,” Joseph continued while smoke rose from the ruined equipment, “Mr. Satan, today YOU shall awaken your Stand!”</p>
+
+  <p>“Fantastic,” I replied confidently.</p>
+
+  <p>I had absolutely no idea what was happening.</p>
+
+  <p>Joseph handed me a mysterious arrow.</p>
+
+  <p>“This sacred artifact unlocks hidden power.”</p>
+
+  <p>“Was this sanitized?”</p>
+
+  <p>“Probably.”</p>
+
+  <p>“…Probably?”</p>
+
+  <p>Before I could object, the arrow slipped from Joseph’s hand, bounced off a chair, ricocheted off Avdol’s forehead, shattered a coffee mug, and lightly stabbed me directly in the ass.</p>
+
+  <p>Silence.</p>
+
+  <p>Jotaro slowly lowered his hat.</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>I collapsed instantly.</p>
+
+  <p>The room spun around me.</p>
+
+  <p>Thunder roared.</p>
+
+  <p>I felt as if my soul itself was being dragged through a cosmic washing machine.</p>
+
+  <p>Visions flooded my mind.</p>
+
+  <p>Martial arts tournaments.</p>
+
+  <p>Crowds chanting my name.</p>
+
+  <p>Cameras flashing.</p>
+
+  <p>Sponsorship deals.</p>
+
+  <p>A giant neon sign reading:</p>
+
+  <p><em>“LIVE ON PAY-PER-VIEW.”</em></p>
+
+  <p>Then suddenly…</p>
+
+  <p>It appeared.</p>
+
+  <p>A tall humanoid figure emerged behind me.</p>
+
+  <p>Golden suit.</p>
+
+  <p>Shining sunglasses.</p>
+
+  <p>Hair slicked back with criminal levels of confidence.</p>
+
+  <p>It radiated pure showmanship.</p>
+
+  <p>The Stand pointed finger guns at the audience.</p>
+
+  <p>A random spotlight appeared from nowhere.</p>
+
+  <p><strong>「Smooth Criminal」</strong></p>
+
+  <p>The room fell silent.</p>
+
+  <p>Joseph’s jaw dropped.</p>
+
+  <p>Avdol whispered:</p>
+
+  <p>“Dear God…”</p>
+
+  <p>Jotaro looked physically offended.</p>
+
+  <p>“That’s the dumbest Stand I’ve ever seen.”</p>
+
+  <p>“WRONG!” Joseph shouted. “IT’S BEAUTIFUL!”</p>
+
+  <p>My Stand moonwalked across the floor.</p>
+
+  <p>None of us knew why.</p>
+
+  <p>Including the Stand itself, apparently.</p>
+
+  <p>At first the ability seemed useless.</p>
+
+  <p>Then Joseph tested it.</p>
+
+  <p>“Alright, Mr. Satan,” he said. “Tell us something obviously false.”</p>
+
+  <p>I thought for a moment.</p>
+
+  <p>“…I defeated Cell single-handedly.”</p>
+
+  <p>The room paused.</p>
+
+  <p>Avdol nodded slowly.</p>
+
+  <p>“Makes sense.”</p>
+
+  <p>Jotaro blinked.</p>
+
+  <p>“Wait…”</p>
+
+  <p>Joseph stared ahead blankly.</p>
+
+  <p>“…Holy shit.”</p>
+
+  <p>It worked.</p>
+
+  <p>「Smooth Criminal」 could manipulate public perception itself.</p>
+
+  <p>The more people watching, the stronger the effect became.</p>
+
+  <p>Facts bent around me like reality itself was too embarrassed to argue.</p>
+
+  <p>Within minutes I had convinced half the room that I invented martial arts.</p>
+
+  <p>Even Piccolo briefly believed I fought King Piccolo in the 80s.</p>
+
+  <p>“Wait…” Piccolo muttered.</p>
+
+  <p>“…that timeline doesn’t even make sense.”</p>
+
+  <p>“Exactly,” Jotaro said.</p>
+
+  <p>Star Platinum pointed accusingly at me.</p>
+
+  <p>“ORA!”</p>
+
+  <p>The punch stopped inches from my face.</p>
+
+  <p>A camera crew entered the room unexpectedly.</p>
+
+  <p>Star Platinum physically could not hit me on live television.</p>
+
+  <p>The Stand froze mid-air trembling violently.</p>
+
+  <p>Jotaro’s eye twitched.</p>
+
+  <p>“…You have got to be kidding me.”</p>
+
+  <p>The true horror emerged weeks later.</p>
+
+  <p>A dangerous enemy Stand user attacked West City.</p>
+
+  <p>His Stand:</p>
+
+  <p><strong>「Black Sabbath 2: Director’s Cut」</strong></p>
+
+  <p>A horrifying shadow monster capable of slicing buildings apart.</p>
+
+  <p>Civilians screamed.</p>
+
+  <p>The city descended into chaos.</p>
+
+  <p>Then I arrived.</p>
+
+  <p>Mostly because there were reporters nearby.</p>
+
+  <p>The enemy laughed.</p>
+
+  <p>“You? Mr. Satan?”</p>
+
+  <p>“Correct.”</p>
+
+  <p>“I can kill you instantly.”</p>
+
+  <p>“Nuh uh.”</p>
+
+  <p>The villain unleashed a devastating attack.</p>
+
+  <p>At that exact moment, someone nearby dropped a banana peel.</p>
+
+  <p>The Stand user slipped.</p>
+
+  <p>Fell down an entire staircase.</p>
+
+  <p>Knocked himself unconscious.</p>
+
+  <p>The crowd erupted into applause.</p>
+
+  <p>「Smooth Criminal」 absorbed the cheers like a god consuming worship.</p>
+
+  <p>Its aura expanded dramatically.</p>
+
+  <p>My cape fluttered despite there being no wind.</p>
+
+  <p>Reporters immediately declared it:</p>
+
+  <p><em>“Mr. Satan’s tactical counterattack.”</em></p>
+
+  <p>Jotaro nearly quit being a Stand user that day.</p>
+
+  <p>The victories continued.</p>
+
+  <p>One Stand user tried assassinating me during a televised interview.</p>
+
+  <p>The cameras zoomed in.</p>
+
+  <p>His gun jammed instantly.</p>
+
+  <p>Another attempted poisoning my drink.</p>
+
+  <p>「Smooth Criminal」 altered public perception so effectively that nearby civilians convinced themselves the assassin looked suspicious.</p>
+
+  <p>He was arrested before attacking.</p>
+
+  <p>One poor enemy Stand user simply lost because the audience booed him hard enough to weaken his self-esteem.</p>
+
+  <p>Joseph called it:</p>
+
+  <p><em>“weaponized glazing.”</em></p>
+
+  <p>He was absolutely correct.</p>
+
+  <p>Eventually Jotaro confronted me directly.</p>
+
+  <p>Rain poured across the city.</p>
+
+  <p>Lightning illuminated the skyline.</p>
+
+  <p>It looked like the climax of an anime movie.</p>
+
+  <p>“Your Stand makes no sense,” Jotaro growled.</p>
+
+  <p>“Neither does your hat.”</p>
+
+  <p>“…Fair enough.”</p>
+
+  <p>Star Platinum emerged behind him with terrifying power.</p>
+
+  <p><em>“ORA ORA ORA ORA ORA!”</em></p>
+
+  <p>Meanwhile 「Smooth Criminal」 simply adjusted its sunglasses.</p>
+
+  <p>A helicopter spotlight suddenly hit us.</p>
+
+  <p>News reporters had arrived.</p>
+
+  <p>Star Platinum’s fists slowed instantly.</p>
+
+  <p>The audience watching live began chanting my name.</p>
+
+  <p>“MR. SATAN!”</p>
+
+  <p>“WORLD CHAMPION!”</p>
+
+  <p>“GOAT!”</p>
+
+  <p>Every cheer amplified my Stand further.</p>
+
+  <p>Jotaro stared in horror as reality itself started favoring me statistically.</p>
+
+  <p>A pigeon flew into his face.</p>
+
+  <p>A car alarm randomly activated.</p>
+
+  <p>Some teenager nearby yelled:</p>
+
+  <p><em>“L + ratio!”</em></p>
+
+  <p>Jotaro stopped time out of pure frustration.</p>
+
+  <p>Inside frozen time, he calmly walked toward me.</p>
+
+  <p>Then slipped on another banana peel.</p>
+
+  <p>Even time itself had become biased.</p>
+
+  <p>In the end, humanity accepted the truth.</p>
+
+  <p>I, Mr. Satan, had become one of the most dangerous Stand users alive.</p>
+
+  <p>Not because of strength.</p>
+
+  <p>Not because of speed.</p>
+
+  <p>But because public opinion is stronger than physical law.</p>
+
+  <p>A horrifying lesson, honestly.</p>
+
+  <p>Even now, years later, Stand users speak my name in fear.</p>
+
+  <p>Some call me a fraud.</p>
+
+  <p>Others call me a genius.</p>
+
+  <p>But one truth remains undeniable.</p>
+
+  <p>If the cameras are rolling…</p>
+
+  <p>Mr. Satan always wins.</p>
+</div>
+
+<div class="lore-chapter">
+  <h3>Chapter 9: Employment Arc ☎️💼💀</h3>
+
+  <p>There are battles even warriors fear.</p>
+
+  <p>Frieza.</p>
+
+  <p>Cell.</p>
+
+  <p>Student debt.</p>
+
+  <p>But none of us were prepared for the ancient evil known only as:</p>
+
+  <p><strong>Employment.</strong></p>
+
+  <p>It began at Capsule Corporation during what Bulma described as:</p>
+
+  <p><em>“A financially critical emergency meeting.”</em></p>
+
+  <p>Which translated roughly to:</p>
+
+  <p><strong>“You idiots are costing me millions.”</strong></p>
+
+  <p>The conference room was filled with tension.</p>
+
+  <p>Graphs covered the walls.</p>
+
+  <p>Pie charts.</p>
+
+  <p>Expense reports.</p>
+
+  <p>Things more horrifying than any villain monologue.</p>
+
+  <p>Bulma stood at the front with the expression of a woman one unpaid invoice away from inventing nuclear spite.</p>
+
+  <p>“Due to recent budget cuts,” she announced, “everyone here needs a job.”</p>
+
+  <p>Silence.</p>
+
+  <p>Absolute silence.</p>
+
+  <p>Even the air conditioning sounded uncomfortable.</p>
+
+  <p>Vegeta slowly removed his sunglasses.</p>
+
+  <p>“…A j*b?”</p>
+
+  <p>“Yes.”</p>
+
+  <p>“As in labor?”</p>
+
+  <p>“YES, VEGETA. LABOR.”</p>
+
+  <p>The Prince of All Saiyans looked genuinely ill.</p>
+
+  <p>“This planet disgusts me.”</p>
+
+  <p>“YOU LIVE HERE!”</p>
+
+  <p>“Temporarily.”</p>
+
+  <p>“WE HAVE TWO CHILDREN!”</p>
+
+  <p>Meanwhile Goku had already fallen asleep in his chair.</p>
+
+  <p>Which honestly made him the most employable person in the room.</p>
+
+  <p>🪼 <strong>Jotaro Kujo - Aquarium Employee</strong></p>
+
+  <p>Jotaro somehow adapted first.</p>
+
+  <p>Naturally, he got a job at an aquarium.</p>
+
+  <p>Frankly it made perfect sense.</p>
+
+  <p>The man already behaved like a depressed stingray.</p>
+
+  <p>Customers couldn’t tell whether he worked there or had simply emerged from the ocean to judge humanity.</p>
+
+  <p>His duties included:</p>
+
+  <p>🐟 Feeding fish</p>
+  <p>🦈 Cleaning tanks</p>
+  <p>😐 Silently intimidating children</p>
+
+  <p>Star Platinum became terrifyingly efficient.</p>
+
+  <p>The Stand cleaned entire tanks in seconds.</p>
+
+  <p>Performed microscopic surgery on injured sea creatures.</p>
+
+  <p>Once separated two fighting octopuses with the precision of a neurosurgeon.</p>
+
+  <p>But Jotaro’s true talent was customer interaction.</p>
+
+  <p>One child banged repeatedly on the shark tank glass.</p>
+
+  <p>Jotaro appeared behind him instantly.</p>
+
+  <p>No footsteps.</p>
+
+  <p>No sound.</p>
+
+  <p>Just pure marine-based terror.</p>
+
+  <p>“…The shark thinks you’re annoying.”</p>
+
+  <p>The child started crying immediately.</p>
+
+  <p>The mother apologized to the shark.</p>
+
+  <p>Another customer asked:</p>
+
+  <p>“Can dolphins breathe underwater?”</p>
+
+  <p>Star Platinum visibly clenched its fist.</p>
+
+  <p>Jotaro stared at the ceiling for strength.</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>One teenager tried flirting with him by saying:</p>
+
+  <p>“You kinda look like that JoJo guy.”</p>
+
+  <p>Jotaro quit for thirty minutes.</p>
+
+  <p>☎️ <strong>Joseph Joestar - Tech Support</strong></p>
+
+  <p>This was catastrophic.</p>
+
+  <p>Joseph became a tech support operator.</p>
+
+  <p>A decision humanity immediately regretted.</p>
+
+  <p>Hermit Purple somehow allowed him to spiritually predict customer passwords.</p>
+
+  <p>No one understood how.</p>
+
+  <p>Science gave up trying.</p>
+
+  <p>“Hello sir,” Joseph would say calmly over the phone.</p>
+
+  <p>“Your password is probably ‘vegeta_prince_1991.’”</p>
+
+  <p>“…HOW DID YOU KNOW THAT?!”</p>
+
+  <p>“I HAVE THE POWER OF ELDERLY WISDOM!”</p>
+
+  <p>At one point Joseph accidentally exposed an international cybercrime ring because the leader’s password was:</p>
+
+  <p><em>‘friezaRULES’</em></p>
+
+  <p>Which honestly deserved prison time on principle.</p>
+
+  <p>Joseph loved messing with customers.</p>
+
+  <p>One woman called saying her printer wasn’t functioning.</p>
+
+  <p>Joseph narrowed his eyes dramatically.</p>
+
+  <p><em>“Next you'll say: ‘Did you try turning it off and on again?’”</em></p>
+
+  <p>“…Did you try turning it off and on aga-”</p>
+
+  <p>She screamed.</p>
+
+  <p>The call disconnected.</p>
+
+  <p>Joseph laughed so hard he fell out of his chair.</p>
+
+  <p>He also developed a personal hatred for elderly customers.</p>
+
+  <p>Which was ironic considering he himself was approximately four thousand years old spiritually.</p>
+
+  <p>“HOW DO YOU NOT KNOW WHAT A BROWSER IS?!” Joseph screamed at one caller.</p>
+
+  <p>“Young man I fought in Vietnam!”</p>
+
+  <p>“…Fair enough honestly.”</p>
+
+  <p>🔥 <strong>Mohammed Avdol - Luxury Perfume Salesman</strong></p>
+
+  <p>Avdol somehow became the most successful among us.</p>
+
+  <p>The man sold perfume like an ancient prophet warning humanity of judgment day.</p>
+
+  <p>His commercials aired exclusively after midnight.</p>
+
+  <p>They looked less like advertisements and more like cursed visions discovered inside pyramids.</p>
+
+  <p>Black sandstorms.</p>
+
+  <p>Burning roses.</p>
+
+  <p>Slow-motion falcons.</p>
+
+  <p>Women crying dramatically for no reason.</p>
+
+  <p>Then Avdol himself emerging from flames.</p>
+
+  <p><em>“This fragrance…”</em></p>
+
+  <p><em>“…will awaken destiny.”</em></p>
+
+  <p>The perfume line was called:</p>
+
+  <p><strong>MAGICIAN’S RED™</strong></p>
+
+  <p>One spray allegedly increased confidence.</p>
+
+  <p>Two sprays caused temporary enlightenment.</p>
+
+  <p>Three sprays legally counted as arson.</p>
+
+  <p>Even Dio ordered six bottles somehow.</p>
+
+  <p>Nobody questioned it anymore.</p>
+
+  <p>A woman once smelled the perfume and immediately divorced her husband.</p>
+
+  <p>“I suddenly realized my worth.”</p>
+
+  <p>Avdol considered this a successful customer experience.</p>
+
+  <p>🥊 <strong>Mr. Satan - Gym Influencer</strong></p>
+
+  <p>As for me?</p>
+
+  <p>I became a gym influencer.</p>
+
+  <p>Naturally.</p>
+
+  <p>At first it seemed harmless.</p>
+
+  <p>Workout videos.</p>
+
+  <p>Protein powder sponsorships.</p>
+
+  <p>Motivational speeches recorded in parking lots at sunset.</p>
+
+  <p>Then things escalated.</p>
+
+  <p>Rapidly.</p>
+
+  <p>I uploaded a single video saying:</p>
+
+  <p><em>“Pain is weakness leaving the body.”</em></p>
+
+  <p>The internet lost its mind.</p>
+
+  <p>Millions reposted it with phonk music.</p>
+
+  <p>Teenagers started waking up at 5 AM to scream affirmations shirtless in public parks.</p>
+
+  <p>One guy attempted to bench press a motorcycle.</p>
+
+  <p>Another quit accounting to “embrace warrior discipline.”</p>
+
+  <p>He returned three days later because warrior discipline does not pay rent.</p>
+
+  <p>My followers became known as:</p>
+
+  <p><strong>THE SATANIC GRINDSET 💪🔥</strong></p>
+
+  <p>Terrible branding decision in retrospect.</p>
+
+  <p>Joseph found this hysterical.</p>
+
+  <p>He spent entire nights editing motivational compilations of me screaming while explosions played in the background.</p>
+
+  <p>One video opened with:</p>
+
+  <p><em>“THEY DOUBTED HIM.”</em></p>
+
+  <p>Then immediately cut to me falling down stairs accidentally.</p>
+
+  <p>Twenty million views.</p>
+
+  <p>The comments read:</p>
+
+  <p><em>“bro failed successfully 💀”</em></p>
+
+  <p>And honestly?</p>
+
+  <p>Fair enough.</p>
+
+  <p>🍖 <strong>Goku - Unemployed Menace</strong></p>
+
+  <p>Goku could not maintain employment under any circumstances.</p>
+
+  <p>Construction job?</p>
+
+  <p>Fired after challenging a forklift operator to honorable combat.</p>
+
+  <p>Retail?</p>
+
+  <p>Fired because he kept asking customers:</p>
+
+  <p><em>“You guys ever punch mountains for fun?”</em></p>
+
+  <p>Food delivery?</p>
+
+  <p>Fired after eating the deliveries.</p>
+
+  <p>“I got hungry,” he explained.</p>
+
+  <p>Office work lasted approximately seventeen minutes.</p>
+
+  <p>A coworker named Daniel sighed:</p>
+
+  <p>“Mondays suck.”</p>
+
+  <p>Goku interpreted this as a challenge.</p>
+
+  <p>The ceiling fan never recovered.</p>
+
+  <p>Eventually he became a gym trainer.</p>
+
+  <p>This somehow went even worse.</p>
+
+  <p>His “warm-up exercises” included:</p>
+
+  <p>🏃 Sprinting uphill carrying refrigerators</p>
+  <p>🧱 Dodging bricks blindfolded</p>
+  <p>💥 “Light sparring” that caused seismic activity</p>
+
+  <p>One client achieved enlightenment.</p>
+
+  <p>Another saw God briefly.</p>
+
+  <p>The gym owner simply wept quietly in the bathroom.</p>
+
+  <p>📄 <strong>The Final Boss: Payroll Taxes</strong></p>
+
+  <p>Then came the true enemy.</p>
+
+  <p>Not Frieza.</p>
+
+  <p>Not Dio.</p>
+
+  <p>Not even Cell.</p>
+
+  <p>Payroll taxes.</p>
+
+  <p>The entire gang gathered around Bulma’s dining table in absolute despair.</p>
+
+  <p>Receipts covered every surface.</p>
+
+  <p>Tax forms stacked like cursed ancient scriptures.</p>
+
+  <p>Even Jotaro looked spiritually exhausted.</p>
+
+  <p>“…This is worse than Dio.”</p>
+
+  <p>“At least Dio could be punched,” Piccolo replied.</p>
+
+  <p>Joseph attempted tax fraud three separate times accidentally.</p>
+
+  <p>Goku tried listing senzu beans as “combat-related expenses.”</p>
+
+  <p>Vegeta stared at a tax form like it had personally insulted his bloodline.</p>
+
+  <p>“…The government takes HOW much?”</p>
+
+  <p>“Welcome to society,” Bulma said coldly.</p>
+
+  <p>Vegeta genuinely looked ready to go Super Saiyan.</p>
+
+  <p>“THIS IS WHY FRIEZA BLEW UP PLANETS!”</p>
+
+  <p>“THAT IS NOT A VALID ECONOMIC POSITION!”</p>
+
+  <p>Meanwhile Joseph had somehow written off an entire motorcycle as “Hamon research.”</p>
+
+  <p>The IRS called immediately.</p>
+
+  <p>Even the Joestars feared the IRS.</p>
+
+  <p>And as dawn broke over Capsule Corporation, we sat together battered and traumatized.</p>
+
+  <p>Not from battle.</p>
+
+  <p>Not from cosmic warfare.</p>
+
+  <p>But from employment.</p>
+
+  <p>Perhaps this was humanity’s greatest enemy all along.</p>
+
+  <p>Honestly?</p>
+
+  <p>Majin Buu was easier to negotiate with.</p>
+</div>
+      <div class="lore-chapter">
+  <h3>Chapter 10: The Single Father Alliance 🗿🟢</h3>
+
+  <p>Some bonds are forged through battle.</p>
+
+  <p>Others through destiny.</p>
+
+  <p>And some through being the only responsible adults left alive.</p>
+
+  <p>This is the story of those men.</p>
+
+  <p>Jotaro Kujo.</p>
+
+  <p>Piccolo.</p>
+
+  <p>Two exhausted giants trapped inside a world apparently designed by cocaine-fueled raccoons.</p>
+
+  <p>It began after what historians now refer to as:</p>
+
+  <p><strong>“The Barbecue Incident.”</strong></p>
+
+  <p>Which was impressive because there had been multiple barbecue incidents before.</p>
+
+  <p>This one simply involved more property damage.</p>
+
+  <p>Goku had attempted cooking.</p>
+
+  <p>That was the first mistake.</p>
+
+  <p>Joseph brought fireworks.</p>
+
+  <p>That was the second.</p>
+
+  <p>Mr. Satan attempted live-streaming the event for sponsorship money.</p>
+
+  <p>That was the fatal blow.</p>
+
+  <p>The backyard exploded approximately fourteen minutes later.</p>
+
+  <p>No one knew exactly why.</p>
+
+  <p>Even Bulma gave up investigating.</p>
+
+  <p>“Honestly,” she sighed while looking at the crater, “this could’ve been worse.”</p>
+
+  <p>“HOW?!” Satan screamed.</p>
+
+  <p>“Joseph almost discovered cryptocurrency again.”</p>
+
+  <p>The entire group fell silent.</p>
+
+  <p>Fair point.</p>
+
+  <p>In the aftermath, only two people were capable of restoring order.</p>
+
+  <p>Piccolo.</p>
+
+  <p>And Jotaro.</p>
+
+  <p>Naturally, neither wanted this responsibility.</p>
+
+  <p>Which ironically made them the most qualified.</p>
+
+  <p>🟢 <strong>Day One</strong></p>
+
+  <p>Pan and Jolyne met officially during cleanup operations.</p>
+
+  <p>This was catastrophic.</p>
+
+  <p>Pan possessed Saiyan energy and zero fear.</p>
+
+  <p>Jolyne possessed Joestar energy and negative impulse control.</p>
+
+  <p>Together they formed something science could not classify.</p>
+
+  <p>Within thirty minutes:</p>
+
+  <p>✔️ A couch was on the roof.</p>
+
+  <p>✔️ Someone taught a turtle how to skateboard.</p>
+
+  <p>✔️ Joseph was trapped inside a laundry basket somehow.</p>
+
+  <p>✔️ Mr. Satan was accidentally trending online under:</p>
+
+  <p><em>#BarbecueKing</em></p>
+
+  <p>Piccolo stood motionless watching the destruction unfold.</p>
+
+  <p>Jotaro stood beside him.</p>
+
+  <p>Both crossed their arms simultaneously.</p>
+
+  <p>The wind blew dramatically despite them standing indoors.</p>
+
+  <p>“…This is bad,” Piccolo muttered.</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>Thus the alliance was formed.</p>
+
+  <p>☕ <strong>The Parenting Style</strong></p>
+
+  <p>Their methods were unconventional.</p>
+
+  <p>Mostly because neither man enjoyed speaking.</p>
+
+  <p>Entire days passed with minimal dialogue.</p>
+
+  <p>Breakfast conversations looked like this:</p>
+
+  <p>“…”</p>
+
+  <p>“…”</p>
+
+  <p>“Juice?”</p>
+
+  <p>“…Yeah.”</p>
+
+  <p>Peak male communication.</p>
+
+  <p>Yet somehow it worked.</p>
+
+  <p>Piccolo cooked healthy meals.</p>
+
+  <p>Jotaro silently repaired broken furniture using Star Platinum at impossible speeds.</p>
+
+  <p>Neither acknowledged the other helping.</p>
+
+  <p>Not once.</p>
+
+  <p>Honor demanded emotional repression.</p>
+
+  <p>Meanwhile Pan and Jolyne evolved into full gremlin status.</p>
+
+  <p>They ran through Capsule Corporation like caffeinated raccoons.</p>
+
+  <p>One afternoon they:</p>
+
+  <p>🧃 Replaced Vegeta’s protein powder with Nesquik</p>
+
+  <p>🐍 Put a fake snake inside Joseph’s bed</p>
+
+  <p>🎤 Somehow auto-tuned every announcement speaker in the building</p>
+
+  <p>📸 Created an Instagram account dedicated entirely to blurry pictures of Piccolo standing ominously</p>
+
+  <p>The account reached 600k followers.</p>
+
+  <p>Comments included:</p>
+
+  <p><em>“bro thinks he’s the night 💀”</em></p>
+
+  <p><em>“coldest unc alive”</em></p>
+
+  <p>Piccolo pretended not to notice.</p>
+
+  <p>He absolutely noticed.</p>
+
+  <p>🎣 <strong>The Aquarium Disaster</strong></p>
+
+  <p>One day Jotaro brought the children to the aquarium.</p>
+
+  <p>A terrible mistake.</p>
+
+  <p>Pan immediately asked if sharks could fight dinosaurs.</p>
+
+  <p>Jolyne attempted teaching a penguin swear words.</p>
+
+  <p>Joseph somehow appeared despite not being invited.</p>
+
+  <p>“KIDS!” he shouted. “WANNA SEE ME GAMBLE RENT MONEY?!”</p>
+
+  <p>“NO,” Jotaro answered instantly.</p>
+
+  <p>“YOU’RE NO FUN!”</p>
+
+  <p>Five minutes later Joseph got banned from the gift shop after trying to convince tourists that dolphins were government spies.</p>
+
+  <p>Mr. Satan accidentally worsened the situation by showing up for a “motivational family vlog.”</p>
+
+  <p>“Today we teach discipline!”</p>
+
+  <p>Pan immediately climbed into the stingray tank.</p>
+
+  <p>The livestream chat exploded:</p>
+
+  <p><em>“W parenting 🔥🔥🔥”</em></p>
+
+  <p>Society was collapsing.</p>
+
+  <p>🌧️ <strong>The Balcony Scene</strong></p>
+
+  <p>Late one night, after another exhausting day, Piccolo stood silently on Capsule Corporation’s balcony.</p>
+
+  <p>Rain poured across the city.</p>
+
+  <p>Very dramatic.</p>
+
+  <p>Probably unnecessary.</p>
+
+  <p>Jotaro stepped beside him holding coffee.</p>
+
+  <p>Neither spoke for nearly two minutes.</p>
+
+  <p>Then:</p>
+
+  <p>“They’re getting worse,” Piccolo muttered.</p>
+
+  <p>“…Yeah.”</p>
+
+  <p>“Pan tried to suplex a vending machine today.”</p>
+
+  <p>“Jolyne sold fake parking tickets.”</p>
+
+  <p>“How much did she make?”</p>
+
+  <p>“…Three hundred dollars.”</p>
+
+  <p>Piccolo nodded slowly.</p>
+
+  <p>“Impressive.”</p>
+
+  <p>“Good grief.”</p>
+
+  <p>The city lights reflected across the rain as both men stared into the distance contemplating every life choice that led them here.</p>
+
+  <p>Somewhere in the building:</p>
+
+  <p>💥 an explosion occurred</p>
+
+  <p>“Joseph?” Piccolo asked.</p>
+
+  <p>“…Joseph.”</p>
+
+  <p>📜 <strong>The Rules</strong></p>
+
+  <p>Eventually Piccolo snapped.</p>
+
+  <p>“We need rules.”</p>
+
+  <p>Jotaro sipped his coffee.</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>Thus they created:</p>
+
+  <p><strong>THE HOUSE RULES</strong></p>
+
+  <p>1. No fighting inside the house.</p>
+
+  <p>2. No teaching dinosaurs martial arts.</p>
+
+  <p>3. Joseph is not allowed near financial decisions.</p>
+
+  <p>4. Goku cannot “borrow” children for training.</p>
+
+  <p>5. Mr. Satan must stop making inspirational speeches at bedtime.</p>
+
+  <p>6. Absolutely no livestreaming explosions.</p>
+
+  <p>Pan immediately violated four rules simultaneously.</p>
+
+  <p>Jolyne forged Piccolo’s signature under Rule 7:</p>
+
+  <p><em>“Unlimited ice cream.”</em></p>
+
+  <p>Piccolo almost destroyed the moon again.</p>
+
+  <p>🧍 <strong>The Responsible Adult Problem</strong></p>
+
+  <p>The true issue was simple:</p>
+
+  <p>Everyone else behaved like escaped zoo animals.</p>
+
+  <p>Goku taught Pan how to dodge taxes by “moving really fast.”</p>
+
+  <p>Joseph introduced Jolyne to online gambling.</p>
+
+  <p>Vegeta tried teaching “sigma discipline” to toddlers.</p>
+
+  <p>Mr. Satan accidentally inspired a kindergarten fight club after giving a motivational speech at Career Day.</p>
+
+  <p>“WINNERS NEVER QUIT!”</p>
+
+  <p>Three children immediately began biting each other.</p>
+
+  <p>Piccolo buried his face in his hands.</p>
+
+  <p>“I miss when villains just blew up cities.”</p>
+
+  <p>“Simpler times,” Jotaro agreed.</p>
+
+  <p>🎬 <strong>Final Scene</strong></p>
+
+  <p>One evening, after another impossible day, the house finally became quiet.</p>
+
+  <p>Pan slept on the couch holding a toy dragon.</p>
+
+  <p>Jolyne slept upside down for some reason.</p>
+
+  <p>Joseph was unconscious after losing an online argument about communism.</p>
+
+  <p>Mr. Satan snored loudly while hugging merchandise of himself.</p>
+
+  <p>Goku had somehow fallen asleep mid-sentence.</p>
+
+  <p>Only Piccolo and Jotaro remained awake.</p>
+
+  <p>Standing silently in the kitchen.</p>
+
+  <p>Arms crossed.</p>
+
+  <p>Looking profoundly tired.</p>
+
+  <p>The refrigerator hummed quietly.</p>
+
+  <p>Rain tapped softly against the windows.</p>
+
+  <p>Piccolo finally spoke.</p>
+
+  <p>“…Think they’ll turn out alright?”</p>
+
+  <p>Jotaro looked toward the sleeping chaos goblins.</p>
+
+  <p>Long pause.</p>
+
+  <p>“…Maybe.”</p>
+
+  <p>Then from upstairs came Joseph’s unconscious sleep-talking:</p>
+
+  <p><em>“SEIZE THE MEANS OF HAMON…”</em></p>
+
+  <p>Piccolo closed his eyes slowly.</p>
+
+  <p>“…Never mind.”</p>
+</div>
+	  
+	  <div class="lore-chapter">
+  <h3>Chapter 11: Avdol’s Infernal Kitchen 🔥🍳📺</h3>
+
+  <p>Television was a mistake.</p>
+
+  <p>Humanity had already suffered enough.</p>
+
+  <p>Reality shows.</p>
+
+  <p>Cryptocurrency podcasts.</p>
+
+  <p>Videos of people eating microwaved cheese at 3 AM.</p>
+
+  <p>But none of those compared to the cultural phenomenon known as:</p>
+
+  <p><strong>“AVDOL’S INFERNAL KITCHEN.”</strong></p>
+
+  <p>No one remembered exactly how the show started.</p>
+
+  <p>Some claimed Joseph accidentally pitched it during a casino incident.</p>
+
+  <p>Others believed Satan created it for sponsorship money.</p>
+
+  <p>Personally?</p>
+
+  <p>I think God simply abandoned us.</p>
+
+  <p>The first episode aired at midnight.</p>
+
+  <p>Thunder echoed dramatically.</p>
+
+  <p>Ancient chanting played in the background.</p>
+
+  <p>A single egg rotated slowly under ominous lighting.</p>
+
+  <p>Then came the voice.</p>
+
+  <p><em>“Cooking… is the flame of the soul.”</em></p>
+
+  <p>Fire exploded across the screen.</p>
+
+  <p>Mohammed Avdol emerged from darkness wearing an apron that looked like ceremonial battle armor.</p>
+
+  <p>“YES I AM.”</p>
+
+  <p>The audience lost their minds instantly.</p>
+
+  <p>The ratings shattered records.</p>
+
+  <p>No one understood why.</p>
+
+  <p>Not even the producers.</p>
+
+  <p>One executive reportedly watched the intro and whispered:</p>
+
+  <p>“This feels illegal somehow.”</p>
+
+  <p>He was absolutely correct.</p>
+
+  <p>The set itself looked less like a kitchen and more like an ancient temple dedicated to culinary warfare.</p>
+
+  <p>Black marble counters.</p>
+
+  <p>Golden candles.</p>
+
+  <p>Massive dramatic curtains blowing despite there being no wind.</p>
+
+  <p>Even the salt shaker radiated ominous energy.</p>
+
+  <p>And at the center stood Avdol.</p>
+
+  <p>Arms crossed.</p>
+
+  <p>Eyes glowing with the weight of prophecy.</p>
+
+  <p>Cooking scrambled eggs.</p>
+
+  <p>Like he was sealing an immortal demon beneath the earth.</p>
+
+  <p>“The pan,” Avdol explained calmly, “must first understand fear.”</p>
+
+  <p>He turned on the stove.</p>
+
+  <p>The flames erupted thirty feet high.</p>
+
+  <p>Somewhere nearby Joseph screamed.</p>
+
+  <p>That became a recurring element of the show.</p>
+
+  <p>Joseph Joestar served as co-host.</p>
+
+  <p>This was catastrophic.</p>
+
+  <p>The man could not cook safely under any circumstances.</p>
+
+  <p>He treated kitchen safety laws as vague suggestions from cowards.</p>
+
+  <p>Within the first ten minutes of Episode Two he somehow set soup on fire.</p>
+
+  <p>Soup.</p>
+
+  <p>No one knew how.</p>
+
+  <p>Even Avdol looked briefly shaken.</p>
+
+  <p>“JOSEPH!”</p>
+
+  <p>“IT WAS THE STAND ENERGY!”</p>
+
+  <p>“YOU MICROWAVED A SPOON!”</p>
+
+  <p>“THE METAL WAS WEAK!”</p>
+
+  <p>Every episode followed roughly the same structure:</p>
+
+  <p>🔥 Avdol delivered terrifying culinary wisdom.</p>
+
+  <p>💥 Joseph caused a small disaster.</p>
+
+  <p>🥊 I pretended to understand food.</p>
+
+  <p>🌍 Civilization suffered.</p>
+
+  <p>My role as guest judge became unexpectedly difficult.</p>
+
+  <p>Mostly because I knew absolutely nothing about cooking.</p>
+
+  <p>Yet the audience trusted me anyway.</p>
+
+  <p>Public opinion is a horrifying force.</p>
+
+  <p>Avdol would place an elaborate gourmet dish before me.</p>
+
+  <p>Steam rising dramatically.</p>
+
+  <p>Music swelling emotionally.</p>
+
+  <p>Then all cameras turned toward me.</p>
+
+  <p>I would stare at the plate intensely.</p>
+
+  <p>Nod slowly.</p>
+
+  <p>And say:</p>
+
+  <p><em>“Hmm yes… this sauce has notes of… meat.”</em></p>
+
+  <p>The crowd applauded every single time.</p>
+
+  <p>Food critics began quoting me unironically.</p>
+
+  <p>One magazine published:</p>
+
+  <p><strong>“MR. SATAN REDEFINES MODERN CULINARY ANALYSIS.”</strong></p>
+
+  <p>I had accidentally become a respected food reviewer.</p>
+
+  <p>Humanity deserved extinction honestly.</p>
+
+  <p>Things worsened when Beerus discovered the show.</p>
+
+  <p>The God of Destruction became obsessed immediately.</p>
+
+  <p>He watched every episode religiously.</p>
+
+  <p>Silence filled entire planets whenever new episodes aired.</p>
+
+  <p>Even Frieza postponed invasions.</p>
+
+  <p>“My lord,” one subordinate asked nervously, “should we continue conquering Sector 9?”</p>
+
+  <p>Frieza raised a hand.</p>
+
+  <p>“Avdol is making risotto.”</p>
+
+  <p>“…Understood.”</p>
+
+  <p>Beerus quickly became the number one viewer.</p>
+
+  <p>And the number one problem.</p>
+
+  <p>One week production was delayed due to Joseph accidentally flooding the studio with olive oil.</p>
+
+  <p>Beerus arrived personally.</p>
+
+  <p>The sky turned purple.</p>
+
+  <p>Mountains cracked apart.</p>
+
+  <p>The entire crew trembled in fear.</p>
+
+  <p>Beerus floated silently above the ruined studio.</p>
+
+  <p>“…Where is Episode Seven?”</p>
+
+  <p>The producer collapsed instantly.</p>
+
+  <p>“LORD BEERUS PLEASE WE HAD TECHNICAL ISSUES.”</p>
+
+  <p>“You have five minutes.”</p>
+
+  <p>“FIVE MINUTES FOR WHAT?”</p>
+
+  <p>“Figure it out.”</p>
+
+  <p>The greatest culinary episode in history was filmed under active threat of planetary destruction.</p>
+
+  <p>Avdol never broke composure once.</p>
+
+  <p>“Today,” he announced calmly, “we prepare garlic butter steak.”</p>
+
+  <p>Beerus sat silently in the corner like a hungry nuclear weapon.</p>
+
+  <p>Joseph sweated through his shirt immediately.</p>
+
+  <p>Meanwhile Jotaro occasionally appeared as a guest.</p>
+
+  <p>He hated every second of it.</p>
+
+  <p>“State your opinion on the dish,” Avdol requested respectfully.</p>
+
+  <p>Jotaro took one bite.</p>
+
+  <p>“…Good.”</p>
+
+  <p>The audience erupted into tears.</p>
+
+  <p>Social media exploded.</p>
+
+  <p><em>“HE SAID MORE THAN TWO SYLLABLES 🔥🔥🔥”</em></p>
+
+  <p>Edits appeared within hours.</p>
+
+  <p>Slow-motion zooms.</p>
+
+  <p>Sad phonk music.</p>
+
+  <p>Comments reading:</p>
+
+  <p><em>“bro enjoyed the steak emotionally 💀”</em></p>
+
+  <p>Piccolo appeared once as well.</p>
+
+  <p>Worst decision of Avdol’s life.</p>
+
+  <p>“I don’t eat,” Piccolo reminded everyone.</p>
+
+  <p>“Then why are you here?” Joseph asked.</p>
+
+  <p>“The kids wanted to come.”</p>
+
+  <p>Pan and Jolyne immediately stole seventeen cupcakes and vanished into the ventilation system.</p>
+
+  <p>Piccolo closed his eyes slowly.</p>
+
+  <p>“…I miss villains.”</p>
+
+  <p>Meanwhile Goku treated the cooking show like a combat sport.</p>
+
+  <p>“THIS CHICKEN IS STRONG!” he yelled while eating directly from the pan.</p>
+
+  <p>Avdol nearly fainted.</p>
+
+  <p>“GOKU YOU MUST LET IT REST!”</p>
+
+  <p>“WHY? IT’S NOT TIRED!”</p>
+
+  <p>Vegeta became worse.</p>
+
+  <p>He started posting motivational food edits online.</p>
+
+  <p><em>“Weak men underseason.”</em></p>
+
+  <p><em>“The grind never marinates itself.”</em></p>
+
+  <p><em>“Real warriors air fry.”</em></p>
+
+  <p>Trunks reportedly blocked him online for three days.</p>
+
+  <p>Then came the most infamous episode ever aired:</p>
+
+  <p><strong>The Omelette Arc.</strong></p>
+
+  <p>Simple concept.</p>
+
+  <p>Simple ingredients.</p>
+
+  <p>Catastrophic outcome.</p>
+
+  <p>Joseph attempted flipping the omelette dramatically.</p>
+
+  <p>The omelette hit a ceiling fan.</p>
+
+  <p>The ceiling fan launched flaming egg fragments across the studio like artillery shells.</p>
+
+  <p>One camera exploded.</p>
+
+  <p>Satan somehow got covered entirely in cheese.</p>
+
+  <p>Beerus stood up slowly.</p>
+
+  <p>The room went silent.</p>
+
+  <p>“This…” Beerus whispered.</p>
+
+  <p>The universe trembled.</p>
+
+  <p>“…is the greatest show ever created.”</p>
+
+  <p>The audience cheered.</p>
+
+  <p>Joseph cried tears of relief.</p>
+
+  <p>Avdol nodded solemnly.</p>
+
+  <p>“Yes,” he said.</p>
+
+  <p>“Yes, I am.”</p>
+
+  <p>To this day the show remains the highest-rated program in human history.</p>
+
+  <p>Scientists still cannot explain why.</p>
+
+  <p>But every Friday night, across Earth and beyond, millions gather before glowing screens to witness culinary prophecy.</p>
+
+  <p>Some watch for the recipes.</p>
+
+  <p>Others for the chaos.</p>
+
+  <p>Beerus watches because he legally cannot threaten galaxies during commercial breaks anymore.</p>
+
+  <p>And somewhere beneath the dramatic music, burning kitchens, and incomprehensible food terminology…</p>
+
+  <p>Avdol continues cooking.</p>
+
+  <p>Like a man carrying sacred knowledge too powerful for mortal civilization.</p>
+</div>
+	  
+	  <div class="lore-chapter">
+  <h3>Chapter 12: The World Champion and The World 🕰️🍷</h3>
+
+  <p>There are moments in life where one wrong turn changes everything.</p>
+  <p>A missed train.</p>
+  <p>A bad haircut.</p>
+  <p>Accidentally attending a vampire self-improvement seminar hosted inside a gothic castle in Romania.</p>
+
+  <p>For me, it started with an online advertisement.</p>
+
+  <p><strong>“BECOME YOUR TRUE SELF.”</strong></p>
+  <p><strong>“DOMINATE HUMANITY.”</strong></p>
+  <p><strong>“FREE WINE INCLUDED.”</strong></p>
+
+  <p>Naturally, I signed up immediately.</p>
+
+  <p>I assumed it was a motivational retreat.</p>
+  <p>Technically, it was.</p>
+  <p>Just… considerably more evil.</p>
+
+  <p>The castle stood atop a mountain surrounded by thunder and unnecessary amounts of fog.</p>
+  <p>Every window glowed ominously.</p>
+  <p>Choir music echoed through the halls despite there being no visible choir.</p>
+
+  <p>“This place has fantastic branding,” I whispered.</p>
+
+  <p>Then I met him.</p>
+
+  <p>Dio.</p>
+
+  <p>Blonde hair.</p>
+  <p>Golden clothes.</p>
+  <p>Absolute hater energy radiating from every molecule.</p>
+  <p>The kind of man who would monologue at a funeral he caused.</p>
+
+  <p>He stood near a massive window holding wine dramatically.</p>
+  <p>Lightning flashed behind him for absolutely no reason.</p>
+
+  <p>“…So,” Dio said slowly, “you are the so-called World Champion.”</p>
+
+  <p>“Correct.”</p>
+
+  <p>Long silence.</p>
+
+  <p>Dio narrowed his eyes.</p>
+  <p>I narrowed mine back.</p>
+
+  <p>Neither of us understood the other immediately.</p>
+
+  <p>Dio sensed something deeply unnatural within me.</p>
+  <p>The impossible confidence.</p>
+  <p>The public manipulation.</p>
+  <p>The horrifying ability to survive situations through pure narrative favoritism.</p>
+
+  <p>Meanwhile I thought:</p>
+
+  <p><em>“This guy definitely sells cryptocurrency.”</em></p>
+
+  <p>Thus began the training.</p>
+
+  <p>Dio believed he was mentoring a future dark overlord.</p>
+  <p>I believed I had hired an extremely dramatic life coach.</p>
+
+  <p>Both assumptions were catastrophically incorrect.</p>
+
+  <p>The first lesson was posing.</p>
+
+  <p>“Power,” Dio explained while standing sideways on a staircase somehow, “is stored within presentation.”</p>
+
+  <p>“Like branding?”</p>
+
+  <p>“…Yes.”</p>
+
+  <p>Dio demonstrated a pose so sharp it probably violated labor laws.</p>
+  <p>Birds outside exploded into flight instinctively.</p>
+
+  <p>“Now you try.”</p>
+
+  <p>I attempted the pose.</p>
+
+  <p>My back cracked loudly.</p>
+
+  <p>Dio stared at me in disappointment usually reserved for failed civilizations.</p>
+
+  <p>“You pose like an injured refrigerator.”</p>
+
+  <p>“I’m finding my rhythm.”</p>
+
+  <p>For six straight hours Dio forced me through increasingly absurd poses.</p>
+
+  <p>🕺 “THE TYRANT’S DESCENT.”</p>
+  <p>🕺 “THE HEAVENLY MENACE.”</p>
+  <p>🕺 “THE DIVORCED COBRA.”</p>
+
+  <p>At one point Joseph secretly watched through a window.</p>
+
+  <p>“…What the hell am I looking at?”</p>
+
+  <p>Jotaro took one glance.</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>The second lesson was evil laughter.</p>
+
+  <p>Dio considered this essential.</p>
+
+  <p>“A true ruler,” he explained, “must possess laughter that crushes hope itself.”</p>
+
+  <p>Then he demonstrated:</p>
+
+  <p><strong>“WRYYYYYYYYYYYYY!”</strong></p>
+
+  <p>The walls shook.</p>
+  <p>Somewhere nearby a wolf began crying.</p>
+  <p>A chandelier fell for emotional emphasis.</p>
+
+  <p>I nodded seriously.</p>
+
+  <p>“…Pretty good.”</p>
+
+  <p>Then I tried my own.</p>
+
+  <p><strong>“HOHOHOHOHO!”</strong></p>
+
+  <p>Silence.</p>
+
+  <p>Dio blinked.</p>
+
+  <p>“…You sound like a mall Santa threatening taxes.”</p>
+
+  <p>“Intimidation comes in many forms.”</p>
+
+  <p>Dio couldn’t argue with that.</p>
+
+  <p>The third lesson was wine drinking.</p>
+
+  <p>This quickly became dangerous.</p>
+
+  <p>Dio drank elegantly.</p>
+  <p>Like an immortal emperor contemplating humanity’s failures.</p>
+
+  <p>I drank like a man trying to impress strangers at a barbecue.</p>
+
+  <p>“This wine,” Dio said calmly, “was aged for one hundred years.”</p>
+
+  <p>I took one sip.</p>
+
+  <p>“…Tastes purple.”</p>
+
+  <p>Dio looked physically offended.</p>
+
+  <p>Yet strangely fascinated.</p>
+
+  <p>“Your confidence is either limitless…”</p>
+  <p>“…or medically concerning.”</p>
+
+  <p>“Both.”</p>
+
+  <p>Dio began studying me obsessively after that.</p>
+  <p>He couldn’t understand how someone so obviously incompetent continued succeeding.</p>
+
+  <p>Meanwhile 「Smooth Criminal」 quietly manipulated every interaction behind the scenes.</p>
+
+  <p>Castle servants applauded when I walked by.</p>
+  <p>Random civilians started calling me “The Crimson Champion.”</p>
+  <p>One vampire asked for my autograph.</p>
+
+  <p>Dio became increasingly disturbed.</p>
+
+  <p>“Why do people trust you so easily?”</p>
+
+  <p>“Excellent hair.”</p>
+
+  <p>“…Impossible.”</p>
+
+  <p>Then came the time-stop lessons.</p>
+
+  <p>Dio was unbelievably excited for this.</p>
+
+  <p>“Observe carefully, Satan.”</p>
+
+  <p>Lightning flashed.</p>
+  <p>The music intensified.</p>
+  <p>Dio pointed dramatically toward heaven itself.</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>Time froze instantly.</p>
+
+  <p>The world turned silent.</p>
+  <p>Raindrops hung motionless in the air.</p>
+  <p>Dio smiled with maximum theatrical arrogance.</p>
+
+  <p>“…Behold. Ultimate power.”</p>
+
+  <p>Then he spent the next nine seconds adjusting his hair in frozen time.</p>
+
+  <p>“You stopped time to flex?”</p>
+
+  <p>“YES.”</p>
+
+  <p>This happened constantly afterward.</p>
+
+  <p>Dio used ZA WARUDO for everything.</p>
+
+  <p>🍷 Stopping time to sip wine dramatically.</p>
+  <p>🪞 Stopping time to admire his reflection.</p>
+  <p>🧥 Stopping time to reposition his cape.</p>
+  <p>🕺 Stopping time to improve posing angles.</p>
+
+  <p>Once he stopped time simply because someone interrupted his monologue.</p>
+
+  <p>“You dare ruin my aura?”</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>Joseph later described Dio as:</p>
+
+  <p><em>“The strongest theater kid alive.”</em></p>
+
+  <p>Completely accurate.</p>
+
+  <p>Things escalated when Dio tried teaching me villain speeches.</p>
+
+  <p>“Humans,” Dio announced from atop a staircase, “exist only to kneel before superior beings!”</p>
+
+  <p>I nodded thoughtfully.</p>
+
+  <p>“…That seems bad for merchandise sales.”</p>
+
+  <p>“…What?”</p>
+
+  <p>“If everybody fears you, they won’t buy T-shirts.”</p>
+
+  <p>Dio froze completely.</p>
+
+  <p>For the first time in centuries…</p>
+  <p>…the vampire began reconsidering things.</p>
+
+  <p>Days passed.</p>
+
+  <p>Then weeks.</p>
+
+  <p>Something strange started happening.</p>
+
+  <p>Dio became… slightly less evil.</p>
+
+  <p>Not good.</p>
+  <p>Never good.</p>
+  <p>Just marginally less committed to genocide.</p>
+
+  <p>Instead of killing random civilians he started ranting about branding strategies.</p>
+
+  <p>“Perhaps domination through fear is outdated…” Dio muttered one evening.</p>
+  <p>“…Maybe I need stronger audience engagement.”</p>
+
+  <p>“Exactly!” I said proudly.</p>
+  <p>“Now you’re thinking like a champion.”</p>
+
+  <p>Dio accidentally started a podcast shortly afterward.</p>
+
+  <p><strong>THE WORLDCAST 🎙️</strong></p>
+
+  <p>Topics included:</p>
+
+  <p>💀 “Building Your Evil Mindset”</p>
+  <p>🕰️ “Stopping Time Productively”</p>
+  <p>🍷 “Sigma Vampire Habits”</p>
+
+  <p>The podcast reached number one globally.</p>
+
+  <p>Humanity was cooked.</p>
+
+  <p>Even worse, Dio became addicted to motivational content.</p>
+
+  <p>He started posting:</p>
+
+  <p><em>“Reject humanity. Embrace consistency.”</em></p>
+  <p><em>“Weakness is temporary. Aura is eternal.”</em></p>
+  <p><em>“ZA WARUDO your procrastination.”</em></p>
+
+  <p>Vegeta reposted every single one.</p>
+
+  <p>Eventually Jotaro confronted me directly.</p>
+
+  <p>Rain poured dramatically because apparently weather itself had unionized with JoJo logic.</p>
+
+  <p>“You made Dio worse,” Jotaro said coldly.</p>
+
+  <p>“Counterpoint,” I replied. “He hasn’t murdered anyone in three weeks.”</p>
+
+  <p>“…Fair.”</p>
+
+  <p>Behind us Dio suddenly appeared from stopped time holding espresso.</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>“…Dio why did you stop time?” Jotaro asked.</p>
+
+  <p>“I forgot my phone upstairs.”</p>
+
+  <p>Long silence.</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>And somewhere deep within that cursed castle, beneath the thunder and endless posing…</p>
+
+  <p>Dio Brando experienced something truly horrifying.</p>
+
+  <p>Personal growth.</p>
+</div>
+	  
+	  <div class="lore-chapter">
+  <h3>Chapter 13: The Joestar Double Date Incident 💘🍷🚬</h3>
+
+  <p>There are few forces more dangerous than a Joestar with confidence.</p>
+  <p>One of them is two Joestars unsupervised in public.</p>
+
+  <p>The disaster began after Joseph watched exactly three dating podcasts in a single evening.</p>
+
+  <p>This was enough to permanently damage his remaining common sense.</p>
+
+  <p>“Jotaro!” Joseph shouted while bursting into the aquarium at 8 AM wearing sunglasses indoors. “WE’RE GOING ON A TWO MAN!”</p>
+
+  <p>Jotaro didn’t even look up from the dolphin tank.</p>
+
+  <p>“…No.”</p>
+
+  <p>“YES.”</p>
+
+  <p>“…I’d rather fight Dio again.”</p>
+
+  <p>“DON’T BE DRAMATIC.”</p>
+
+  <p>A dolphin surfaced briefly beside Jotaro.</p>
+
+  <p>Even the dolphin looked tired. "boss im tired" </p>
+
+  <p>Joseph slapped a magazine onto the counter dramatically.</p>
+
+  <p><strong>MODERN RIZZ MONTHLY</strong></p>
+
+  <p>Jotaro stared at it silently.</p>
+
+  <p>“…You’re seventy.”</p>
+
+  <p>“LOVE HAS NO AGE.”</p>
+
+  <p>“…Jail does.”</p>
+
+  <p>“THAT’S NOT WHAT I MEANT.”</p>
+
+  <p>Unfortunately, fate itself had already committed to the bit.</p>
+
+  <p>Three hours later the Joestars arrived downtown.</p>
+
+  <p>Joseph dressed like a divorced nightclub magician.</p>
+  <p>Jotaro dressed normally.</p>
+
+  <p>Which somehow made him look infinitely cooler.</p>
+
+  <p>This immediately became a problem.</p>
+
+  <p>The moment Jotaro stepped onto the street…</p>
+
+  <p>Women began spawning.</p>
+
+  <p>Not walking.</p>
+  <p>Not arriving.</p>
+  <p>Spawning.</p>
+
+  <p>Like an RPG encounter mechanic.</p>
+
+  <p>A gym girl approached first.</p>
+
+  <p>“Oh my God are you into fitness?”</p>
+
+  <p>Jotaro glanced at her for half a second.</p>
+
+  <p>“…Marine biology.”</p>
+
+  <p>She nearly fainted.</p>
+
+  <p>Joseph stared in horror.</p>
+
+  <p>“THAT’S ALL YOU SAID?!”</p>
+
+  <p>“Yeah.”</p>
+
+  <p>“I SPENT TWO HOURS PREPARING OPENING LINES.”</p>
+
+  <p>“Skill issue.”</p>
+
+  <p>Joseph visibly aged another five years.</p>
+
+  <p>Then came the goth girls.</p>
+
+  <p>Three of them appeared simultaneously from what seemed to be a smoke machine.</p>
+
+  <p>“He looks emotionally unavailable,” one whispered.</p>
+
+  <p>“That’s so hot.”</p>
+
+  <p>“I could fix him.”</p>
+
+  <p>Jotaro lit a cigarette silently.</p>
+
+  <p>Their knees almost gave out.</p>
+
+  <p>Joseph looked like a man watching the stock market crash in real time.</p>
+
+  <p>“This is bullshit.”</p>
+
+  <p>“Good grief.”</p>
+
+  <p>The actual date finally began at an expensive rooftop restaurant.</p>
+
+  <p>Joseph spent the first fifteen minutes trying to act young.</p>
+
+  <p>This was painful for everyone involved.</p>
+
+  <p>“So ladies,” Joseph said while leaning backward too far in his chair, “you ever heard of memes?”</p>
+
+  <p>One woman blinked.</p>
+
+  <p>“…Yes?”</p>
+
+  <p>“Excellent. I too enjoy the internet.”</p>
+
+  <p>Meanwhile Jotaro had said approximately six words total and somehow became the center of attention anyway.</p>
+
+  <p>A bookworm girl asked:</p>
+
+  <p>“What kind of books do you read?”</p>
+
+  <p>“…Ocean journals.”</p>
+
+  <p>She grabbed her chest dramatically.</p>
+
+  <p>“THAT IS SO ATTRACTIVE.”</p>
+
+  <p>Joseph looked ready to jump off the building.</p>
+
+  <p>“HE’S NOT EVEN TRYING.”</p>
+
+  <p>“Correct,” Jotaro replied.</p>
+
+  <p>Then came the influencers.</p>
+
+  <p>This was where civilization truly began collapsing.</p>
+
+  <p>One influencer immediately pointed her phone at Jotaro.</p>
+
+  <p>“Guys I’m literally here with the mysterious hot marine biologist.”</p>
+
+  <p>Jotaro stared directly into the camera.</p>
+
+  <p>“…Delete that.”</p>
+
+  <p>The livestream chat exploded instantly.</p>
+
+  <p><em>“BRO IS MAJESTIC 💀”</em></p>
+  <p><em>“HE SPOKE.”</em></p>
+  <p><em>“I WOULD LET THIS MAN RUIN MY LIFE.”</em></p>
+
+  <p>Joseph attempted joining the livestream.</p>
+
+  <p>“Hello internet! I once fought an immortal vampire!”</p>
+
+  <p>The comments immediately assumed he was schizophrenic.</p>
+
+  <p>Which honestly wasn’t entirely wrong anymore.</p>
+
+  <p>Then disaster struck.</p>
+
+  <p>Suzy Q arrived.</p>
+
+  <p>The universe itself seemed to pause.</p>
+
+  <p>Even the wind looked uncomfortable.</p>
+
+  <p>Joseph froze mid-sip.</p>
+
+  <p>“…Oh no.”</p>
+
+  <p>Suzy Q stood near the entrance wearing sunglasses and the expression of a woman about to commit emotional homicide.</p>
+
+  <p>“Joseph…”</p>
+
+  <p>“HELLO DARLING.”</p>
+
+  <p>“Don’t ‘darling’ me.”</p>
+
+  <p>Jotaro slowly lowered his coffee.</p>
+
+  <p>“…I’m leaving.”</p>
+
+  <p>“NO YOU’RE NOT!” Joseph whispered desperately.</p>
+
+  <p>“This is your battle.”</p>
+
+  <p>“JOTARO PLEASE.”</p>
+
+  <p>Suzy Q sat down across from them.</p>
+
+  <p>The air pressure changed instantly.</p>
+
+  <p>Somewhere nearby a wine glass cracked.</p>
+
+  <p>“So,” Suzy Q smiled calmly. “You’re dating again.”</p>
+
+  <p>“Technically this is networking.”</p>
+
+  <p>“…Joseph.”</p>
+
+  <p>“Yes dear.”</p>
+
+  <p>Jotaro stared silently out the window pretending not to exist.</p>
+
+  <p>Unfortunately women kept approaching him anyway.</p>
+
+  <p>A waitress accidentally dropped an entire tray because he adjusted his hat slightly.</p>
+
+  <p>One woman walked into a decorative plant while staring at him.</p>
+
+  <p>Joseph watched this happening beside his ex-wife interrogation and nearly began crying.</p>
+
+  <p>“What genetic curse is this?”</p>
+
+  <p>“You’re loud,” Jotaro answered.</p>
+
+  <p>“THAT CAN’T BE THE ONLY REASON.”</p>
+
+  <p>“You also dress like a casino owner who owes money.”</p>
+
+  <p>“…Fair.”</p>
+
+  <p>Meanwhile Suzy Q continued dismantling Joseph psychologically.</p>
+
+  <p>“Do they know you cheated on me?”</p>
+
+  <p>The entire table went silent.</p>
+
+  <p>One woman slowly lowered her wine glass.</p>
+
+  <p>Another whispered:</p>
+
+  <p>“…Oh that’s CRAZY.”</p>
+
+  <p>Joseph immediately activated survival instincts.</p>
+
+  <p>“NOW HOLD ON.”</p>
+
+  <p>“Joseph.”</p>
+
+  <p>“I CAN EXPLAIN.”</p>
+
+  <p>“Can you?”</p>
+
+  <p>“…No.”</p>
+
+  <p>Jotaro closed his eyes.</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>Things somehow worsened when Dio appeared.</p>
+
+  <p>No one invited him.</p>
+
+  <p>Dio simply sensed drama like a shark smelling blood.</p>
+
+  <p>He emerged from the shadows wearing an expensive suit and unbearable confidence.</p>
+
+  <p>“Joestars,” Dio smirked. “How pathetic.”</p>
+
+  <p>Several women immediately turned toward him.</p>
+
+  <p>Dio smiled arrogantly.</p>
+
+  <p>Then every single woman ignored him and kept staring at Jotaro instead.</p>
+
+  <p>Silence.</p>
+
+  <p>Dio’s eye twitched.</p>
+
+  <p>“…Impossible.”</p>
+
+  <p>Jotaro took one sip of coffee.</p>
+
+  <p>Dio stopped time instantly.</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>The world froze.</p>
+
+  <p>Dio repositioned every candle near himself dramatically.</p>
+  <p>Adjusted his hair.</p>
+  <p>Practiced smirking twice.</p>
+
+  <p>Time resumed.</p>
+
+  <p>Still nobody cared.</p>
+
+  <p>One girl whispered:</p>
+
+  <p>“…The quiet one’s hotter.”</p>
+
+  <p>Dio looked spiritually devastated.</p>
+
+  <p>Joseph laughed so hard he inhaled water incorrectly.</p>
+
+  <p>“WELCOME TO MY WORLD, DIO!”</p>
+
+  <p>By the end of the evening:</p>
+
+  <p>✔️ Joseph got emotionally destroyed by Suzy Q.</p>
+  <p>✔️ Dio lost a charisma battle.</p>
+  <p>✔️ Jotaro accidentally gained 400k followers online.</p>
+  <p>✔️ One waitress quit her job to “find herself.”</p>
+  <p>✔️ Satan somehow appeared on a motivational billboard nearby.</p>
+
+  <p>As the Joestars walked home through the city lights, Joseph sighed dramatically.</p>
+
+  <p>“…How do you do it?”</p>
+
+  <p>“Do what?”</p>
+
+  <p>“Women literally materialize around you.”</p>
+
+  <p>Jotaro thought for a moment.</p>
+
+  <p>“…I don’t talk much.”</p>
+
+  <p>Joseph stopped walking.</p>
+
+  <p>The old man stared into the night sky silently.</p>
+
+  <p>“…Dear God.”</p>
+
+  <p>Everything suddenly made sense.</p>
+</div>
+
+<div class="lore-chapter">
+  <h3>Chapter 14: Saiyan Capitalism and The Fall of Financial Civilization 📈💰🔥</h3>
+
+  <p>Vegeta discovered investing the same way most men discover terrible life decisions.</p>
+  <p>At 2:13 AM.</p>
+  <p>Through a motivational edit.</p>
+
+  <p>The video began with aggressive phonk music and clips of lions for some reason.</p>
+
+  <p><em>“BROKE PEOPLE SLEEP.”</em></p>
+  <p><em>“WARRIORS BUILD GENERATIONAL WEALTH.”</em></p>
+  <p><em>“YOUR BLOODLINE DEPENDS ON DIVIDENDS.”</em></p>
+
+  <p>Then the edit showed a shirtless man stepping out of a rented Lamborghini while subtitles flashed:</p>
+
+  <p><strong>“THE GRIND NEVER DIES.”</strong></p>
+
+  <p>Vegeta stared at the screen in complete silence.</p>
+
+  <p>“…Kakarot would never understand compound interest.”</p>
+
+  <p>Thus began the darkest financial era Earth had ever witnessed.</p>
+
+  <p>Within forty-eight hours Vegeta transformed an unused Capsule Corp office into a recording studio.</p>
+
+  <p>Black marble desk.</p>
+  <p>LED lights.</p>
+  <p>A fake bookshelf filled entirely with books he had never read.</p>
+  <p>Three indoor plants that looked terrified.</p>
+
+  <p>At the center sat Vegeta himself.</p>
+
+  <p>Arms crossed.</p>
+  <p>Veins visible.</p>
+  <p>Aura radiating pure economic hostility.</p>
+
+  <p>The podcast intro alone caused psychic damage.</p>
+
+  <p>⚡ <strong>THE SAIYAN WEALTH MINDSET ⚡</strong></p>
+
+  <p>“Weakness,” Vegeta growled into the microphone, “is living paycheck to paycheck.”</p>
+
+  <p>Millions immediately subscribed.</p>
+
+  <p>Humanity was doomed.</p>
+
+  <p>Every episode became increasingly unhinged.</p>
+
+  <p><strong>Episode 3:</strong><br>
+  “Why Frieza Understood Scalable Empire Growth.”</p>
+
+  <p><strong>Episode 5:</strong><br>
+  “Five Reasons Rent Is A Skill Issue.”</p>
+
+  <p><strong>Episode 9:</strong><br>
+  “The Elite Warrior’s Guide To Passive Income.”</p>
+
+  <p>“A true Saiyan,” Vegeta declared one morning, “does not spend recklessly.”</p>
+
+  <p>Cut immediately to him purchasing a gold-plated espresso machine worth more than a family sedan.</p>
+
+  <p>“Prince behavior.”</p>
+
+  <p>Meanwhile Bulma watched the financial destruction unfold like a woman observing raccoons fight over dynamite.</p>
+
+  <p>“Vegeta,” she sighed, “you can’t just scream at the stock market.”</p>
+
+  <p>“WHY NOT?!”</p>
+
+  <p>“Because it’s not alive.”</p>
+
+  <p>“THEN WHY DOES IT BETRAY ME?!”</p>
+
+  <p>Unfortunately the podcast worked.</p>
+
+  <p>Young men across Earth became obsessed with Saiyan finance culture.</p>
+
+  <p>Gyms started offering:</p>
+
+  <p>💪 “Alpha Investor Bootcamps”</p>
+  <p>💰 “Dividend Deadlift Classes”</p>
+  <p>🔥 “Mindset Cardio”</p>
+
+  <p>No one understood what mindset cardio meant.</p>
+  <p>Not even the instructors.</p>
+
+  <p>Vegeta fans began waking up at 4 AM to stare aggressively at spreadsheets.</p>
+
+  <p>One teenager reportedly screamed:</p>
+
+  <p><em>“THE MARKET FEARS MY DISCIPLINE!”</em></p>
+
+  <p>…before losing $700 instantly.</p>
+
+  <p>Then Joseph entered the picture.</p>
+
+  <p>This was catastrophic.</p>
+
+  <p>Joseph Joestar had recently discovered cryptocurrency.</p>
+  <p>Again.</p>
+
+  <p>No force in heaven or earth could stop him.</p>
+
+  <p>“VEGETA!” Joseph yelled while kicking open the podcast studio doors. “I HAVE CREATED THE FUTURE OF FINANCE!”</p>
+
+  <p>Vegeta looked annoyed immediately.</p>
+
+  <p>“If this involves gambling I’ll vaporize you.”</p>
+
+  <p>“IT’S NOT GAMBLING.”</p>
+
+  <p>Long pause.</p>
+
+  <p>“…It’s decentralized gambling.”</p>
+
+  <p>Joseph unveiled:</p>
+
+  <p><strong>HAMONCOIN ₿⚡</strong></p>
+
+  <p>The logo was just his face poorly photoshopped onto a coin.</p>
+
+  <p>“Joseph,” Piccolo said carefully, “this looks illegal.”</p>
+
+  <p>“THAT’S HOW YOU KNOW IT’S PROFITABLE.”</p>
+
+  <p>Vegeta should have ignored him.</p>
+  <p>Any intelligent being would have.</p>
+
+  <p>But Joseph spoke the four most dangerous words in the English language:</p>
+
+  <p><em>“Frieza invested early.”</em></p>
+
+  <p>Vegeta’s eyes widened instantly.</p>
+
+  <p>“…How much?”</p>
+
+  <p>“A LOT.”</p>
+
+  <p>That was all it took.</p>
+
+  <p>Vegeta invested everything.</p>
+
+  <p>Everything.</p>
+
+  <p>Savings.</p>
+  <p>Emergency funds.</p>
+  <p>Podcast revenue.</p>
+  <p>At one point he attempted mortgaging a gravity chamber.</p>
+
+  <p>For three glorious days HamonCoin exploded in value.</p>
+
+  <p>The internet lost its collective mind.</p>
+
+  <p>People quit jobs.</p>
+  <p>Families collapsed.</p>
+  <p>One man tattooed Joseph’s face onto his chest.</p>
+
+  <p>Satan immediately launched:</p>
+
+  <p><strong>CHAMPION WEALTH COURSES 💸</strong></p>
+
+  <p>The courses contained no information whatsoever.</p>
+
+  <p>Lesson One:</p>
+
+  <p><em>“Believe in yourself.”</em></p>
+
+  <p>Lesson Two:</p>
+
+  <p><em>“Winners win.”</em></p>
+
+  <p>Lesson Three:</p>
+
+  <p><em>“Money.”</em></p>
+
+  <p>Millions purchased it anyway.</p>
+
+  <p>One reviewer wrote:</p>
+
+  <p><em>“This changed my perspective on existence.”</em></p>
+
+  <p>Another wrote:</p>
+
+  <p><em>“I lost my house but gained confidence.”</em></p>
+
+  <p>Then HamonCoin collapsed.</p>
+
+  <p>Completely.</p>
+
+  <p>Violently.</p>
+
+  <p>The graph resembled a man falling down stairs.</p>
+
+  <p>Joseph vanished instantly.</p>
+
+  <p>The Secret Joestar Technique remained undefeated.</p>
+
+  <p>Vegeta discovered the crash live during Episode 22.</p>
+
+  <p>“…What.”</p>
+
+  <p>His phone vibrated.</p>
+
+  <p>Another notification.</p>
+
+  <p>And another.</p>
+
+  <p>Vegeta stared silently as his net worth evaporated before his eyes.</p>
+
+  <p>The audience watched in growing horror.</p>
+
+  <p>“…No.”</p>
+
+  <p>The aura around him intensified.</p>
+
+  <p>Lightning cracked across the studio.</p>
+
+  <p>“…NO.”</p>
+
+  <p>Power surged violently.</p>
+
+  <p>Microphones exploded.</p>
+
+  <p>The cameras shook.</p>
+
+  <p><strong>“JOSEPHHHHHHHH!”</strong></p>
+
+  <p>The livestream reached 14 million viewers instantly.</p>
+
+  <p>Comments flooded the screen:</p>
+
+  <p><em>“bro got rug pulled 💀”</em></p>
+  <p><em>“vegeta vs IRS arc when”</em></p>
+  <p><em>“diamond hands prince 😭”</em></p>
+
+  <p>Then came the taxes.</p>
+
+  <p>Piccolo explained them for the fourteenth time.</p>
+
+  <p>Vegeta understood none of it.</p>
+
+  <p>“So let me understand this correctly,” Vegeta snarled. “The government takes my money…”</p>
+
+  <p>“Yes.”</p>
+
+  <p>“…even if I earned it?”</p>
+
+  <p>“Yes.”</p>
+
+  <p>“…WITHOUT FIGHTING ME?”</p>
+
+  <p>“Correct.”</p>
+
+  <p>Vegeta stood up so violently the chair flew backward.</p>
+
+  <p><strong>“THIS IS WHY I CONQUER PLANETS!”</strong></p>
+
+  <p>Piccolo rubbed his temples slowly.</p>
+
+  <p>“You can’t punch tax law.”</p>
+
+  <p>“WATCH ME.”</p>
+
+  <p>Meanwhile Satan continued profiting.</p>
+
+  <p>Naturally.</p>
+
+  <p>He began posting motivational finance videos online.</p>
+
+  <p>Standing beside rented sports cars.</p>
+
+  <p>Wearing sunglasses indoors.</p>
+
+  <p>Saying things like:</p>
+
+  <p><em>“Poor people buy food. Rich people buy mindset.”</em></p>
+
+  <p>He once pointed at a yacht and declared:</p>
+
+  <p>“I own seven of these.”</p>
+
+  <p>It was not his yacht.</p>
+  <p>He was asked to leave immediately afterward.</p>
+
+  <p>Even worse, the internet started comparing everyone’s financial aura.</p>
+
+  <p>Tier lists appeared.</p>
+
+  <p><strong>S-TIER:</strong><br>
+  Bulma</p>
+
+  <p><strong>A-TIER:</strong><br>
+  Frieza</p>
+
+  <p><strong>B-TIER:</strong><br>
+  Satan somehow</p>
+
+  <p><strong>F-TIER:</strong><br>
+  Joseph</p>
+
+  <p>Joseph responded by launching HamonCoin 2.</p>
+
+  <p>Nobody learned anything.</p>
+
+  <p>Least of all humanity.</p>
+</div>
+	  
+	  <div class="lore-chapter">
+  <h3>Chapter 15: Joseph Joestar and The Forbidden Plant 🌿🚗🌀</h3>
+
+  <p>No one knew where Joseph went.</p>
+  <p>One moment he was arguing with Vegeta about “financial aura.”</p>
+  <p>The next?</p>
+
+  <p>Gone.</p>
+
+  <p>Not dead.</p>
+  <p>Not kidnapped.</p>
+  <p>Simply vanished like an unpaid casino debt.</p>
+
+  <p>Piccolo noticed first.</p>
+
+  <p>“…Why is it quiet?”</p>
+
+  <p>Everyone froze.</p>
+
+  <p>The horrifying realization settled across the room slowly.</p>
+
+  <p>Joseph Joestar was unsupervised.</p>
+
+  <p>Meanwhile, approximately twelve kilometers away, Joseph himself was sprinting through downtown screaming at maximum volume.</p>
+
+  <p><strong>“NIGERUNDAYOOOOOO!”</strong></p>
+
+  <p>The Secret Joestar Technique had activated automatically.</p>
+
+  <p>No one was even chasing him.</p>
+
+  <p>He simply felt threatened spiritually.</p>
+
+  <p>It started after he discovered a strange glowing plant growing behind a convenience store dumpster.</p>
+
+  <p>Now.</p>
+
+  <p>Most people would avoid eating mysterious glowing vegetation.</p>
+
+  <p>Joseph Joestar was not most people.</p>
+
+  <p>“This,” Joseph whispered dramatically while holding the plant toward the sunset, “looks medicinal.”</p>
+
+  <p>A homeless raccoon nearby physically backed away.</p>
+
+  <p>Three minutes later Joseph was lying on the sidewalk staring at the sky.</p>
+
+  <p>“…The clouds are plotting something.”</p>
+
+  <p>The plant had apparently awakened dimensions of consciousness mankind was never meant to witness.</p>
+
+  <p>Joseph stood up slowly.</p>
+
+  <p>The city lights stretched unnaturally around him.</p>
+  <p>Neon signs breathed.</p>
+  <p>A parking meter looked judgmental.</p>
+
+  <p>“Hermit Purple…” Joseph muttered.</p>
+
+  <p>Purple vines exploded from his arms dramatically.</p>
+
+  <p>“…show me the truth.”</p>
+
+  <p>The vines smashed into a vending machine.</p>
+
+  <p>A blurry psychic image appeared:</p>
+
+  <p><em>“drink water”</em></p>
+
+  <p>“…Profound.”</p>
+
+  <p>Joseph began using Hermit Purple on random objects afterward.</p>
+
+  <p>🛒 Shopping carts.</p>
+  <p>🐦 Pigeons.</p>
+  <p>🚏 Bus stops.</p>
+  <p>🧍 Random civilians.</p>
+
+  <p>One businessman got hit with Spirit Photography and screamed:</p>
+
+  <p>“WHY DID I SEE MY CHILDHOOD?”</p>
+
+  <p>“THE VINES KNOW ALL!” Joseph shouted before sprinting away from a mailbox.</p>
+
+  <p>Then came the cars.</p>
+
+  <p>Joseph became convinced vehicles were “calling to him.”</p>
+
+  <p>“The metal horses seek their king…” he whispered.</p>
+
+  <p>He pointed dramatically toward an approaching taxi.</p>
+
+  <p>“TAKE ME TO DESTINY!”</p>
+
+  <p>Joseph leapt toward it heroically.</p>
+
+  <p>The taxi was not a taxi.</p>
+
+  <p>It was a fence.</p>
+
+  <p>A completely stationary fence.</p>
+
+  <p>Joseph hit it chest-first at full speed.</p>
+
+  <p><strong>CLANG</strong></p>
+
+  <p>The entire fence rattled violently.</p>
+
+  <p>A nearby pigeon fell over laughing.</p>
+
+  <p>Joseph slid slowly to the ground.</p>
+
+  <p>“…Dio planted that fence.”</p>
+
+  <p>Security footage later showed him arguing with the fence for eleven minutes.</p>
+
+  <p>At one point he accused it of being a Stand user.</p>
+
+  <p>Eventually Joseph wandered into a shopping mall.</p>
+
+  <p>This was where things became truly catastrophic.</p>
+
+  <p>The escalator incident.</p>
+
+  <p>Historians still debate exactly what went wrong.</p>
+
+  <p>Witnesses reported Joseph staring at the escalator with primal suspicion.</p>
+
+  <p>“Moving stairs…” he muttered.</p>
+
+  <p>“…Technology has gone too far.”</p>
+
+  <p>Then he stepped on sideways.</p>
+
+  <p>Immediate disaster.</p>
+
+  <p>Joseph lost balance instantly.</p>
+  <p>Hermit Purple tangled around the handrails.</p>
+  <p>One shoe disappeared mysteriously.</p>
+
+  <p>“MY NECK!” Joseph screamed.</p>
+
+  <p>“MY GODDAMN NECK IS GONNA SNAP!”</p>
+
+  <p>He became trapped halfway up the escalator in a position medically impossible to explain.</p>
+
+  <p>“THE MACHINE HAS CLAIMED ME!”</p>
+
+  <p>Mall security watched in exhausted silence.</p>
+
+  <p>“Should we help him?” one guard asked.</p>
+
+  <p>The older guard sighed.</p>
+
+  <p>“…Last week he tried fighting a fountain.”</p>
+
+  <p>Fair point.</p>
+
+  <p>Then something miraculous happened.</p>
+
+  <p>A group of bougie Y2K girls appeared.</p>
+
+  <p>Massive sunglasses.</p>
+  <p>Pink flip phones.</p>
+  <p>Fur-lined jackets despite it being warm outside.</p>
+
+  <p>One gasped dramatically.</p>
+
+  <p>“…Wait.”</p>
+
+  <p>Another tilted her head.</p>
+
+  <p>“Why is the old guy kinda majestic?”</p>
+
+  <p>Joseph froze.</p>
+
+  <p>The ego boost hit him like divine revelation.</p>
+
+  <p>“You ladies…” Joseph whispered while still tangled in the escalator, “…find me attractive?”</p>
+
+  <p>“He has aura.”</p>
+
+  <p>“And confidence.”</p>
+
+  <p>“Lowkey giving silver fox.”</p>
+
+  <p>Joseph ascended immediately.</p>
+
+  <p>The old man stood upright with supernatural confidence.</p>
+
+  <p>The mall lights gleamed around him.</p>
+  <p>The background music suddenly sounded cinematic.</p>
+
+  <p>In his mind he was no longer Joseph Joestar.</p>
+
+  <p>He was Bruce Wayne.</p>
+
+  <p>Billionaire.</p>
+  <p>Playboy.</p>
+  <p>Hamon philanthropist.</p>
+
+  <p>The fantasy intensified.</p>
+
+  <p>Now Joseph walked through a luxurious penthouse in a velvet robe.</p>
+
+  <p>Jazz music played softly.</p>
+
+  <p>The girls surrounded him admiringly.</p>
+
+  <p>“Joseph,” one sighed, “you’re so mysterious.”</p>
+
+  <p>“Tell us about your adventures.”</p>
+
+  <p>“Your scarf is literally iconic.”</p>
+
+  <p>Joseph smirked while pouring sparkling water into a wine glass because his subconscious apparently feared dehydration.</p>
+
+  <p>“Ladies,” he said smoothly, “being me is a burden few can understand.”</p>
+
+  <p>The girls nodded emotionally.</p>
+
+  <p>One nearly fainted when Joseph adjusted his belt dramatically.</p>
+
+  <p>Another whispered:</p>
+
+  <p><em>“He probably owns a motorcycle.”</em></p>
+
+  <p>Joseph’s ego reached dangerous levels.</p>
+
+  <p>“Perhaps,” he said while staring over the city skyline, “I truly am the ultimate man.”</p>
+
+  <p>Then:</p>
+
+  <p><strong>“SHUT UP.”</strong></p>
+
+  <p>Joseph’s eyes snapped open.</p>
+
+  <p>Darkness.</p>
+  <p>A couch.</p>
+  <p>Blanket partially falling off.</p>
+
+  <p>Jotaro stood nearby looking profoundly irritated.</p>
+
+  <p>“…You were snoring.”</p>
+
+  <p>Joseph blinked slowly.</p>
+
+  <p>“…What.”</p>
+
+  <p>“And moaning in your sleep.”</p>
+
+  <p>Long silence.</p>
+
+  <p>“…Were there girls?” Joseph asked carefully.</p>
+
+  <p>“…No.”</p>
+
+  <p>“…Damn.”</p>
+
+  <p>Jotaro stared at him for several painful seconds.</p>
+
+  <p>“…Why do you smell like grass?”</p>
+
+  <p>Joseph immediately activated survival instincts.</p>
+
+  <p><strong>“NIGERUNDAYOOOOOO!”</strong></p>
+
+  <p>He sprinted directly into another fence.</p>
+
+  <p>Some lessons are never learned.</p>
+</div>
+	  
+	  <div class="lore-chapter">
+  <h3>Chapter 16: Dio Discovers TikTok 📱🕰️🎭</h3>
+
+  <p>Humanity survived many disasters.</p>
+  <p>Meteor impacts.</p>
+  <p>World wars.</p>
+  <p>Dragon Ball power scaling debates.</p>
+
+  <p>None compared to the day Dio Brando downloaded TikTok.</p>
+
+  <p>It began innocently enough.</p>
+
+  <p>Dio overheard two teenagers speaking near a café.</p>
+
+  <p>“…bro your edit only got 12k likes?”</p>
+
+  <p>“I know. I’m washed.”</p>
+
+  <p>Dio stopped walking immediately.</p>
+
+  <p>Edit?</p>
+
+  <p>Likes?</p>
+
+  <p>Validation from millions of strangers?</p>
+
+  <p>The vampire’s eyes narrowed dangerously.</p>
+
+  <p>“…Interesting.”</p>
+
+  <p>Three hours later civilization began collapsing.</p>
+
+  <p>Dio’s account appeared suddenly.</p>
+
+  <p><strong>@THEWORLDOVERHEAVEN999</strong></p>
+
+  <p>Bio:</p>
+
+  <p><em>“Reject mortality. Embrace aura.”</em></p>
+
+  <p>Profile picture:</p>
+
+  <p>Dio pointing dramatically at the moon.</p>
+
+  <p>The first upload was simple.</p>
+
+  <p>Black-and-white filter.</p>
+  <p>Slow phonk music.</p>
+  <p>Dio stepping down a staircase in slow motion.</p>
+
+  <p>Caption:</p>
+
+  <p><strong>“POV: you insulted Dio.”</strong></p>
+
+  <p>Then:</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>Time froze.</p>
+
+  <p>Dio repositioned his cape.</p>
+
+  <p>Adjusted lighting manually.</p>
+
+  <p>Refilmed the same three-second clip seventeen times.</p>
+
+  <p>The final upload lasted eight seconds.</p>
+
+  <p>It reached 14 million views overnight.</p>
+
+  <p>Dio became addicted instantly.</p>
+
+  <p>Absolutely consumed.</p>
+
+  <p>The vampire who once sought heaven itself now spent fourteen hours daily editing transitions.</p>
+
+  <p>His castle transformed into a full influencer studio.</p>
+
+  <p>Ring lights.</p>
+  <p>Fog machines.</p>
+  <p>Industrial fans exclusively for cape movement.</p>
+  <p>A dedicated “evil laugh recording room.”</p>
+
+  <p>Vanilla Ice walked into the editing chamber once and found Dio frozen in time staring at font choices.</p>
+
+  <p>“…Lord Dio?”</p>
+
+  <p>“…Does this caption radiate dominance?”</p>
+
+  <p>“What?”</p>
+
+  <p>“BE HONEST.”</p>
+
+  <p>Content escalated rapidly.</p>
+
+  <p>📹 “How to destroy your enemies mentally.”</p>
+  <p>📹 “Top 5 sigma vampire habits.”</p>
+  <p>📹 “Weak men age. I simply stop time.”</p>
+  <p>📹 “Morning routine of an immortal being.”</p>
+
+  <p>The morning routine video permanently damaged society.</p>
+
+  <p>It opened with Dio standing shirtless on a balcony at sunrise.</p>
+
+  <p>“Every morning,” Dio narrated, “I awaken with purpose.”</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>Time froze.</p>
+
+  <p>Dio spent frozen time adjusting his jawline angle in the mirror.</p>
+
+  <p>Time resumed.</p>
+
+  <p>“Then I hydrate.”</p>
+
+  <p>He drank sparkling water like he was threatening it.</p>
+
+  <p>The comments became horrifying immediately.</p>
+
+  <p><em>“bro has negative body fat 💀”</em></p>
+  <p><em>“this man could ruin my bloodline”</em></p>
+  <p><em>“why is evil lowkey motivational”</em></p>
+
+  <p>Meanwhile Jotaro suffered immensely.</p>
+
+  <p>Everywhere he looked:</p>
+
+  <p>Dio edits.</p>
+
+  <p>Dio fancams.</p>
+
+  <p>Dio sigma compilations.</p>
+
+  <p>One student at the aquarium gift shop asked:</p>
+
+  <p>“Are you Dio’s cousin?”</p>
+
+  <p>Jotaro nearly committed violence instantly.</p>
+
+  <p>The migraines began shortly afterward.</p>
+
+  <p>They became so severe Star Platinum started rubbing Jotaro’s temples automatically.</p>
+
+  <p>“Yare yare daze…”</p>
+
+  <p><strong>*gentle stand massage noises*</strong></p>
+
+  <p>Even Star Platinum looked exhausted.</p>
+
+  <p>“ORA…”</p>
+
+  <p>“…Thanks.”</p>
+
+  <p>Things worsened when Dio discovered transitions.</p>
+
+  <p>This nearly destroyed the planet.</p>
+
+  <p>Every video required impossible levels of perfection.</p>
+
+  <p>Dio used time stop for EVERYTHING.</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>Refilm.</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>Cape angle wrong.</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>Hair adjustment.</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>Lighting correction.</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>Retake because one pigeon looked at him disrespectfully.</p>
+
+  <p>Entire afternoons vanished.</p>
+
+  <p>Scientists detected strange temporal inconsistencies globally.</p>
+
+  <p>One physicist stared at the data in horror.</p>
+
+  <p>“…Someone is abusing spacetime for social media.”</p>
+
+  <p>He was absolutely correct.</p>
+
+  <p>Then Joseph accidentally destroyed Dio emotionally.</p>
+
+  <p>Without even trying.</p>
+
+  <p>Joseph had no understanding of TikTok.</p>
+
+  <p>Or editing.</p>
+
+  <p>Or modern internet culture in general.</p>
+
+  <p>Yet somehow his posts became wildly popular.</p>
+
+  <p>It started with a blurry photo.</p>
+
+  <p>Just Joseph staring at a microwave aggressively.</p>
+
+  <p>Caption:</p>
+
+  <p><strong>“real”</strong></p>
+
+  <p>28 million likes.</p>
+
+  <p>Dio nearly exploded.</p>
+
+  <p>“HOW?!”</p>
+
+  <p>Joseph uploaded another.</p>
+
+  <p>A completely unfocused picture of his own forehead.</p>
+
+  <p>Caption:</p>
+
+  <p><strong>“damn”</strong></p>
+
+  <p>41 million likes.</p>
+
+  <p>The comments worshipped him.</p>
+
+  <p><em>“unc understands existence”</em></p>
+  <p><em>“this has deeper meaning somehow”</em></p>
+  <p><em>“bro posted enlightenment”</em></p>
+
+  <p>Dio spent fourteen straight hours editing a cinematic masterpiece involving lightning, roses, orchestral music, and time stop choreography.</p>
+
+  <p>It received fewer likes than Joseph posting:</p>
+
+  <p><strong>“bruh”</strong></p>
+
+  <p>Over a photo of burnt toast.</p>
+
+  <p>Dio took this personally.</p>
+
+  <p>Very personally.</p>
+
+  <p>He initiated what historians now call:</p>
+
+  <p><strong>The Edit War.</strong></p>
+
+  <p>Dio escalated production quality beyond human comprehension.</p>
+
+  <p>One video included:</p>
+
+  <p>🌹 exploding roses</p>
+  <p>⚡ lightning strikes</p>
+  <p>🕰️ seventeen time stops</p>
+  <p>🩸 fake blood rain</p>
+  <p>🎻 live violinists</p>
+
+  <p>Caption:</p>
+
+  <p><em>“Some men fear time. I command it.”</em></p>
+
+  <p>Joseph responded thirty seconds later with:</p>
+
+  <p>A sideways selfie.</p>
+
+  <p>Caption:</p>
+
+  <p><strong>“yap”</strong></p>
+
+  <p>72 million likes.</p>
+
+  <p>Dio screamed so hard nearby bats evacuated the castle.</p>
+
+  <p>Eventually even Satan joined the platform.</p>
+
+  <p>Disaster multiplied instantly.</p>
+
+  <p>Satan uploaded fake motivational videos filmed in grocery store parking lots.</p>
+
+  <p>“Champions never quit!”</p>
+
+  <p>A shopping cart rolled into him mid-speech.</p>
+
+  <p>15 million views.</p>
+
+  <p>Vegeta became furious seeing Joseph outperform Dio.</p>
+
+  <p>“This app rewards weakness!”</p>
+
+  <p>Then Vegeta himself accidentally went viral after Bulma uploaded security footage of him screaming at a printer.</p>
+
+  <p>Audio remixes spread globally.</p>
+
+  <p><em>“WHY… WON’T… YOU… PRINT?!”</em></p>
+
+  <p>Phonk edits followed immediately.</p>
+
+  <p>By the end of the month civilization itself had changed.</p>
+
+  <p>Children learned Dio poses in schools.</p>
+  <p>Teenagers stopped time ironically.</p>
+  <p>Millions captioned random images with:</p>
+
+  <p><strong>“real”</strong></p>
+
+  <p>No one understood why anymore.</p>
+
+  <p>Least of all Dio.</p>
+
+  <p>Late one night the vampire stood alone in his editing chamber staring at Joseph’s latest upload.</p>
+
+  <p>A blurry image of soup.</p>
+
+  <p>Caption:</p>
+
+  <p><strong>“interesting”</strong></p>
+
+  <p>103 million likes.</p>
+
+  <p>Dio clenched his fists slowly.</p>
+
+  <p>The room trembled.</p>
+
+  <p><strong>“ZA WARUDO!”</strong></p>
+
+  <p>Time froze again.</p>
+
+  <p>Dio stared into stopped reality itself.</p>
+
+  <p>“…I am losing to an old man posting nonsense.”</p>
+
+  <p>Somewhere across the city, asleep on a couch, Joseph suddenly smiled.</p>
+
+  <p>The instincts of a hater transcend consciousness.</p>
+</div>
+	  
+	  <div class="lore-chapter">
+  <h3>Chapter 17: Professor Kujo and The Academic Apocalypse 🎓☕📚</h3>
+
+  <p>Jotaro Kujo lost his aquarium job over “an unfortunate workplace misunderstanding.”</p>
+
+  <p>The misunderstanding involved:</p>
+
+  <p>✔️ a customer</p>
+  <p>✔️ a livestreamer</p>
+  <p>✔️ a squid exhibit</p>
+  <p>✔️ Star Platinum</p>
+  <p>✔️ approximately $14,000 in damages</p>
+
+  <p>“Sir,” the manager sighed while rubbing his temples, “you cannot threaten visitors.”</p>
+
+  <p>“He slapped the glass.”</p>
+
+  <p>“…That’s not illegal.”</p>
+
+  <p>“It should be.”</p>
+
+  <p>“You also called him biologically embarrassing.”</p>
+
+  <p>“Accurate.”</p>
+
+  <p>“And then somehow the octopus escaped.”</p>
+
+  <p>Jotaro adjusted his hat silently.</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>Five days later he became a university professor.</p>
+
+  <p>No one understood how.</p>
+
+  <p>Least of all the university.</p>
+
+  <p>Apparently one dean attended Jotaro’s guest lecture on marine ecosystems and became convinced he was “academically terrifying.”</p>
+
+  <p>This was somehow interpreted positively.</p>
+
+  <p>Thus began the worst educational experience in modern history.</p>
+
+  <p>Professor Kujo’s first lecture hall reached maximum capacity instantly.</p>
+
+  <p>Rumors spread rapidly online:</p>
+
+  <p><em>“He failed someone for breathing loudly.”</em></p>
+  <p><em>“He once stared at a student until they changed majors.”</em></p>
+  <p><em>“He doesn’t blink during exams.”</em></p>
+
+  <p>All of these were true.</p>
+
+  <p>The lecture itself began at exactly 8:00 AM.</p>
+
+  <p>Jotaro entered silently carrying coffee and existential disappointment.</p>
+
+  <p>The room immediately became colder.</p>
+
+  <p>One student instinctively sat up straighter.</p>
+
+  <p>Another whispered:</p>
+
+  <p>“…Why does he have boss music?”</p>
+
+  <p>Jotaro placed his notes down.</p>
+
+  <p>Silence.</p>
+
+  <p>More silence.</p>
+
+  <p>Unbearable silence.</p>
+
+  <p>Then:</p>
+
+  <p>“…Marine animals adapt to environmental stress.”</p>
+
+  <p>Silence again.</p>
+
+  <p>Someone coughed nervously.</p>
+
+  <p>A pencil snapped from tension alone.</p>
+
+  <p>This became the standard lecture structure.</p>
+
+  <p>📘 80% silence</p>
+  <p>🐬 15% marine biology</p>
+  <p>💀 5% disappointment</p>
+
+  <p>Students began describing his class like a military deployment.</p>
+
+  <p>“I survived Professor Kujo” hoodies appeared online within two weeks.</p>
+
+  <p>One student made the fatal mistake of arriving late.</p>
+
+  <p>The classroom door creaked open slowly.</p>
+
+  <p>“…Sorry professor.”</p>
+
+  <p>Jotaro looked at him once.</p>
+
+  <p>Only once.</p>
+
+  <p>The student physically stopped walking.</p>
+
+  <p>“Sit down.”</p>
+
+  <p>“…Yes sir.”</p>
+
+  <p>The poor man accidentally sat in the trash can from fear.</p>
+
+  <p>Another student eventually raised their hand shakily.</p>
+
+  <p>“Professor… will this be on the test?”</p>
+
+  <p>Jotaro took a slow sip of coffee.</p>
+
+  <p>The room trembled spiritually.</p>
+
+  <p>“…Everything is.”</p>
+
+  <p>The class experienced primal fear instantly.</p>
+
+  <p>One girl whispered:</p>
+
+  <p>“…Dear God.”</p>
+
+  <p>Another started updating her résumé mid-lecture.</p>
+
+  <p>Meanwhile Jotaro himself hated teaching.</p>
+
+  <p>Every day chipped away at his remaining sanity.</p>
+
+  <p>Students kept asking terrible questions.</p>
+
+  <p>“Can dolphins get depression?”</p>
+
+  <p>“…Yes.”</p>
+
+  <p>“Can fish drown?”</p>
+
+  <p>“…Good grief.”</p>
+
+  <p>“What would happen if a shark used steroids?”</p>
+
+  <p>Jotaro closed his eyes slowly.</p>
+
+  <p>“Yare yare daze…”</p>
+
+  <p>Five minutes later:</p>
+
+  <p>“Yare yare daze…”</p>
+
+  <p>Ten minutes later:</p>
+
+  <p>“Good grief.”</p>
+
+  <p>Then again:</p>
+
+  <p>“Yare yare daze…”</p>
+
+  <p>At one point Star Platinum started grading papers automatically because Jotaro looked spiritually exhausted.</p>
+
+  <p><strong>ORA ORA ORA ORA</strong></p>
+
+  <p>Perfect grading accuracy.</p>
+
+  <p>One student got their paper back with:</p>
+
+  <p><em>“Your handwriting causes suffering.”</em></p>
+
+  <p>Then came Joseph.</p>
+
+  <p>Naturally.</p>
+
+  <p>The old man somehow snuck into lectures pretending to be a student.</p>
+
+  <p>Despite being visibly elderly.</p>
+
+  <p>Very elderly.</p>
+
+  <p>Joseph wore:</p>
+
+  <p>🧢 backwards cap</p>
+  <p>🛹 oversized hoodie</p>
+  <p>🎧 headphones not connected to anything</p>
+
+  <p>“How do you do, fellow students?” Joseph announced.</p>
+
+  <p>No one responded.</p>
+
+  <p>One girl quietly transferred universities.</p>
+
+  <p>Joseph sat in the front row every lecture taking absolutely useless notes.</p>
+
+  <p>Examples included:</p>
+
+  <p><em>“fish probably wet”</em></p>
+  <p><em>“octopus got vibes”</em></p>
+  <p><em>“professor scary”</em></p>
+
+  <p>Jotaro noticed immediately of course.</p>
+
+  <p>“…Old man.”</p>
+
+  <p>Joseph froze.</p>
+
+  <p>“…Yes fellow youth?”</p>
+
+  <p>“Get out.”</p>
+
+  <p>“THIS IS DISCRIMINATION AGAINST EDUCATION.”</p>
+
+  <p>“You’re eighty.”</p>
+
+  <p>“LEARNING HAS NO AGE.”</p>
+
+  <p>“…Security.”</p>
+
+  <p>Joseph escaped using the Secret Joestar Technique before campus police arrived.</p>
+
+  <p><strong>“NIGERUNDAYOOOOO!”</strong></p>
+
+  <p>Three students applauded instinctively.</p>
+
+  <p>Then Dio appeared.</p>
+
+  <p>Because peace was never allowed to exist.</p>
+
+  <p>One afternoon during a lecture on deep-sea ecosystems, the projector suddenly flickered.</p>
+
+  <p>Static filled the room.</p>
+
+  <p>Then:</p>
+
+  <p>Dio’s face appeared fullscreen.</p>
+
+  <p>Perfect lighting.</p>
+  <p>Cinematic shadows.</p>
+  <p>Unbearable confidence.</p>
+
+  <p>“…Hello students.”</p>
+
+  <p>The class gasped.</p>
+
+  <p>Jotaro looked spiritually exhausted instantly.</p>
+
+  <p>“…Dio.”</p>
+
+  <p>“Before today’s lecture continues,” Dio smirked, “be sure to follow my TikTok.”</p>
+
+  <p>QR codes exploded across the projector screen.</p>
+
+  <p>One student actually scanned it.</p>
+
+  <p>“His edits are kinda hard…”</p>
+
+  <p>Jotaro’s eye twitched.</p>
+
+  <p>“Yare yare daze…”</p>
+
+  <p>Dio continued shamelessly.</p>
+
+  <p>“Today’s motivational message:”</p>
+
+  <p><em>“Weakness is temporary. Aura is eternal.”</em></p>
+
+  <p>“Get out of my lecture.”</p>
+
+  <p>Dio grinned wider.</p>
+
+  <p>“…No.”</p>
+
+  <p>The students watched silently as ancient hatred unfolded before them.</p>
+
+  <p>“Your lectures,” Dio sneered, “lack charisma.”</p>
+
+  <p>“…You sell capes online.”</p>
+
+  <p>“Business is thriving.”</p>
+
+  <p>“Good grief.”</p>
+
+  <p>“Yare yare daze.”</p>
+
+  <p>“Yare yare daze.”</p>
+
+  <p>“Good grief.”</p>
+
+  <p>“Yare yare daze.”</p>
+
+  <p>The classroom air pressure became unbearable.</p>
+
+  <p>Then Dio made the mistake of ragebaiting further.</p>
+
+  <p>“Perhaps,” Dio smiled cruelly, “you simply cannot command attention like I can.”</p>
+
+  <p>Silence.</p>
+
+  <p>Jotaro slowly removed his hat.</p>
+
+  <p>The class immediately began praying internally.</p>
+
+  <p>Star Platinum materialized behind him with horrifying speed.</p>
+
+  <p><strong>“ORA.”</strong></p>
+
+  <p>The projector exploded instantly.</p>
+
+  <p>Smoke filled the lecture hall.</p>
+
+  <p>Students screamed.</p>
+
+  <p>One guy whispered:</p>
+
+  <p>“…This is the best class ever.”</p>
+
+  <p>Dio’s livestream cut out mid-laugh.</p>
+
+  <p>Back in his mansion, Dio stared at the disconnected stream in offended silence.</p>
+
+  <p>“…He banned me.”</p>
+
+  <p>Meanwhile Jotaro resumed teaching immediately.</p>
+
+  <p>“…Anyway. Jellyfish possess no central brain.”</p>
+
+  <p>The students sat there in shellshock.</p>
+
+  <p>One finally raised a trembling hand.</p>
+
+  <p>“…Professor?”</p>
+
+  <p>“…What.”</p>
+
+  <p>“What the hell just happened?”</p>
+
+  <p>Jotaro took a sip of coffee.</p>
+
+  <p>“…Good grief.”</p>
+</div>
+	  
+	    </div id="lore-content">
+      <button id="btn-back-lore" class="menu-btn">BACK TO MENU</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen">
+
+      <div id="hype-container">
+        <div id="hype-bar"></div>
+        <div id="hype-label">CROWD HYPE</div>
+      </div>
+
+      <section id="opponent-area">
+        <button id="panic-btn">CALL BUU!</button>
+        <img id="opponent-image" src="goat.jpg" alt="Opponent">
+        <div id="opponent-quote">"WAHAHA! PREPARE FOR GLORY!"</div>
+      </section>
+
+      <div id="result-banner">MAKE YOUR CHOICE</div>
+
+      <div class="player-buttons">
+        <button class="choice-btn" data-choice="sten">ROCK ✊</button>
+        <button class="choice-btn" data-choice="sax">SCISSORS ✌️</button>
+        <button class="choice-btn" data-choice="påse">PAPER ✋</button>
+      </div>
+
+      <div class="status-bar">
+        <span id="player-score-text">Player: 0</span>
+        <span id="ai-score-text">Satan: 0</span>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
